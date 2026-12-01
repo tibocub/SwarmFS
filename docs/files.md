@@ -128,3 +128,15 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   space) pins what is under it, now and later. A file already held in a linked folder stays there (it is never
   evicted either); one in the cache moves to `kept/`. A file nobody online holds is tried again when a peer
   connects. Unpinned, a file goes back to the cache. In a linked folder in mode `chosen`, pinned files are placed.
+- **Holdings and seeders.** On connect, and when what a device holds or the file list changes (at most once a
+  second per space), each device sends the members connected in a space one bitmap over the space's file list
+  (its files' ids sorted, files in the bin and inside their records left out) saying which it holds, on a channel
+  (`swarmfs-seed/0`) beside swarmwire's on the member streams `lib/transfer.js` uses. The bitmap carries the file
+  count and a check of the list, so one made over another list (records still arriving) is ignored and asked for
+  again when ours changes. A device in mode `rare` or `mirror` for the space remembers, per other device, the day it
+  last saw it holding each file: `Uint16Array`s indexed by the file's place in the list (2 bytes per file and
+  device), kept in `<instance>/seed/<space>.json` across restarts. Nothing is written to the space, and `showHoldings`
+  is unrelated. **Seeders of a file**: other devices seen holding it in the last 7 days (a connected one counts as
+  it last said); never this device. `drive.list()` and `drive.get()` entries carry `seeders`: a number, or `null`
+  when unknown (mode `browse`, or no peer has told yet, and for a folder). Only spaces in `rare` or `mirror` are tracked,
+  so a small helper's memory stays bounded (docs/performance.md has the numbers).
