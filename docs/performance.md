@@ -19,6 +19,7 @@ Each at two sizes, on a local DHT, built with the tests' own helpers:
 
 - `sync.mjs`: a folder linked and synced to a second device; one edit propagating (the watcher's
   2 s settle reported apart from the work); `held` and `has` records per file.
+- `progress.mjs`: a file fetched between two devices; the `fetching` events per second stay bounded (about 4).
 - `shared.mjs`: a space shared by two people.
 - `site.mjs`: a small site's first visit, an app instance's first visit, an install, and a read
   with the publisher offline.

@@ -44,9 +44,19 @@ then files, each by name. `complete` is false while a device holding more of the
 what is listed is true, but more may exist. `timeout` waits that long for records other devices
 know of.
 
+Each entry carries `mtime` (files: the content's modified time, ms, kept in the record) and `by` (who wrote its
+current version: the person of the record's device, with their profile name), `null` when unknown.
+
 Each file entry carries its `holders`: one per device, from the `held` records of this person's
 devices, plus other people's devices that chose to show their holdings ([sharing.md](sharing.md)).
 `path` is set only for this device.
+
+## Empty folders
+
+`drive.mkdir(name, { parent })` makes a folder record with nothing in it. Under a folder linked on this device it
+also makes the directory on disk (the record first, so the watcher finds it); an empty directory made on disk
+in a linked folder becomes a record by the same pass that adds files. `EXISTS`: `parent` holds that name, or the
+directory is already on disk.
 
 ## Fetching
 
@@ -58,6 +68,10 @@ devices, plus other people's devices that chose to show their holdings ([sharing
 4. Otherwise a swarmwire download into `<localFile>.part`, verified piece by piece, renamed when
    complete. It stops, resumable later, when every peer says it doesn't hold the file or when no
    progress comes for `fetchTimeout` (30 s by default): `NOT_AVAILABLE`.
+
+The transfer reports its bytes in `fetching` sync events ([sync.md](sync.md#events)). `drive.fetch(id, localFile,
+{ signal })` cancels when `signal` aborts: the download stops, the `.part` file is removed, a `cancelled` event is
+emitted and the call fails with `CANCELLED`. Cancelling never touches a file already complete.
 
 Before starting, it needs an online holder among this person's devices, or any connected device of
 another person (their holdings may be private, so they are asked). Then a `held` record is written.

@@ -59,13 +59,15 @@ phrase, removing a device...); `sfs.device` (*sync*) is this device's key.
 | `drive.add(localPath, { parent })` | entry | in place; a folder becomes linked; `NOT_FOUND`, `EXISTS` |
 | `drive.list(folder, { limit, after, timeout })` | `{ items, complete }` | folders first, then files, by name; `limit` 100 |
 | `drive.get(id)` | entry | `NOT_FOUND` |
-| `drive.fetch(id, localFile)` | `{ path, bytes }` | `EXISTS`, `NOT_AVAILABLE`, `NOT_FOUND`; `bytes` 0 when already held |
+| `drive.fetch(id, localFile, { signal })` | `{ path, bytes }` | `EXISTS`, `NOT_AVAILABLE`, `NOT_FOUND`, `CANCELLED` (abort `signal`: `.part` removed); `bytes` 0 when already held; progress: `sfs.on('sync')` `fetching` `{ id, path, done, size }` |
+| `drive.mkdir(name, { parent })` | entry | an empty folder; in a linked folder the directory is made on disk too; `INVALID_NAME`, `EXISTS`, `NOT_FOUND` (`parent`) |
 | `drive.rename(id, name)` | entry | `INVALID_NAME` |
 | `drive.move(id, folder)` | entry | `MOVE_INTO_SELF`, `NOT_FOUND` |
 | `drive.remove(id)` | | to the bin in a shared space; local files never touched |
 | `drive.on(event, fn)` / `off` | | the space's events: `'change'`, `'peers'`, `'members'`... |
 
-An entry: `{ id, kind: 'folder' | 'file', name, parent, size, hash, holders }`; a holder:
+An entry: `{ id, kind: 'folder' | 'file', name, parent, size, hash, mtime, by, holders }`; `mtime`: ms, the content's
+modified time (null for a folder); `by`: `{ identity, name } | null`, who last changed the entry; a holder:
 `{ device, identity?, name, online, path }` (`path` only for this device).
 
 ## Linked folders and sync ([sync.md](sync.md))
