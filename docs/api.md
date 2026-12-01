@@ -23,7 +23,8 @@ const sfs = await SwarmFS.open(dir, {
   sam,             // { port, bootstrap }: the local I2P router, for 'dual' and 'i2p'
   fetchTimeout,    // ms without progress before a fetch gives up (default 30000)
   minFree,         // bytes a fetch into a linked folder leaves free (default max(5 GB, 5 % of the disk))
-  appStorageMax,   // bytes: app storage's cap (default 1 GiB)
+  appStorageMax,   // bytes: the device's cap when none was set with seed.setCap (default 1 GiB)
+  uploadLimit,     // bytes per second for serving: NOT_SUPPORTED until swarmwire can limit it
   offline          // true: read the folder as it is: no rescan, no name published, never online
 })
 ```

@@ -64,3 +64,9 @@ test('the lowest cap wins; an unset one limits nothing; seeding settings never r
   for (const type of ['seed', 'pin', 'held']) seen.push((await drive.space.query(type).latest(10)).items.length)
   t.alike(seen, [0, 0, 0], 'no record about seeding in the space')
 })
+
+test('an upload limit is refused until swarmwire can: NOT_SUPPORTED', async (t) => {
+  const { SwarmFS } = await import('../index.js')
+  const { tmpDir } = await import('./helpers.js')
+  t.is(await codeOf(SwarmFS.open(tmpDir(t), { uploadLimit: 100000 })), 'NOT_SUPPORTED')
+})

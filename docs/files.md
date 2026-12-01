@@ -165,3 +165,5 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   `queue` is the files due, the ones being fetched first with `done` bytes; with `{ files: true }` each file carries
   `pinned`, `held`, `partial`, `seeders` and `priority`. `sfs.on('seed', fn)` gets `{ action: 'changed' }` (at most
   one per 250 ms: ask `status()`), `'last-copy'`, `'paused'` and `'resumed'`.
+- **Upload limit.** `SwarmFS.open(dir, { uploadLimit })` (bytes per second for serving) is refused with
+  `NOT_SUPPORTED`: swarmwire has no such limit yet (request S12 in `specs/requests-to-swarmwire.md`).
