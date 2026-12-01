@@ -16,7 +16,8 @@ after it.
 
 ## Requirements
 
-- **FR-001 Modes.** `sfs.seed.setMode(space, mode)` / `getMode(space)`. Stored as a setting of this device, not of
+- **FR-001 Modes.** `sfs.seed.setMode(space, mode)` / `getMode(space)`. `rare` is refused (`NEEDS_CAP`) for a space with no cap and no
+  device cap: turning it on takes a cap (the app suggests the smaller of 5 GB and 10% of free disk). Stored as a setting of this device, not of
   the person (their other devices choose their own). `mirror` is also what a linked folder in mode `all` does today.
 - **FR-002 Caps.** One optional cap per device, which generalises `appStorageMax`, and one optional cap per space,
   in bytes. Each one set is enforced, so the lowest wins; an unset one limits nothing. `minFree` is always a floor.
@@ -41,8 +42,8 @@ after it.
   online holds stays due and is tried again when a peer connects (sync's retries).
 - **FR-007 Eviction.** Replaces `_evict`'s read-recency rule. Never pinned data. Then low before normal before critical;
   inside a level the file with the most seeders first, then the least recently read. **Last copy**: a file no other
-  device was seen holding in 7 days is not dropped, unless it is the only way to stay above `minFree`; then it goes
-  last and a `low-space`-style event says so.
+  device was seen holding in 7 days is never dropped to make room; fetching stops instead and a `low-space`-style
+  event says so (the person decides).
 - **FR-008 Link mode.** `drive.link(top, path, { mode: 'all' | 'chosen' })`, default `all` (today). `chosen`: only
   pinned files and files opened are placed; the rest is listed, not on the disk.
 - **FR-009 Health.** Per space `health` = the share of its bytes, weighted by priority (critical 3, normal 2,
