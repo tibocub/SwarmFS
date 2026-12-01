@@ -114,3 +114,18 @@ None makes swarmwire import hypergraph.
   Wanted: a declaration that merges with hypergraph's (agreed between the two; see hypergraph H24),
   or protomux's types shipped once. Repro: SwarmFS `test/types-consumer.test.js`.
   **Done 2026-11-20** (branch protomux-types): see H24.
+
+## New (2026-12-01, spec 011 "seed policy"; HyperBrowser spec 032)
+
+- **S12 — An upload rate limit.** swarmwire has no limit on what it sends (no option in `docs/api.md`, nothing in
+  `lib`). A device that gives its disk to others (SwarmFS 011, mode `rare`) needs to cap what it uploads, or a rare
+  file in demand fills a home connection. Wanted: `new Swarmwire({ uploadLimit })` in bytes per second, for all
+  peers together, shared fairly between them; a setter to change it while running. A peer waiting for the limit isn't
+  a timeout on its side for the first seconds (its window shrinks as for a slow peer). Until it exists SwarmFS
+  refuses `uploadLimit` with `NOT_SUPPORTED`.
+- **S13 — A download that keeps seeding (phase 2: ranges).** Ranges of big files (SwarmFS 011, F18): a device holds
+  only chosen groups of a file, as a seeder, and doesn't complete it. Wanted: `download(link, path, { groups })`
+  that fetches only those groups, serves what it holds (as a download in progress does today, gated by `allowed`),
+  and, once a process restarts, a way to reopen the part file and its `.swarmwire-part` record as a seeder without
+  downloading (`resume({ path })`). To check first: whether a restarted partial download is served again today
+  (the resume record exists; nothing reopens it as a seeder). Also the cost of the per-root `want` for many files.
