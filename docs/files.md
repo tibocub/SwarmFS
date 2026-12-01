@@ -140,3 +140,10 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   it last said); never this device. `drive.list()` and `drive.get()` entries carry `seeders`: a number, or `null`
   when unknown (mode `browse`, or no peer has told yet, and for a folder). Only spaces in `rare` or `mirror` are tracked,
   so a small helper's memory stays bounded (docs/performance.md has the numbers).
+- **Eviction** replaces the old read-recency rule. When what a device holds for the network (app storage, but not
+  `kept/`: pins and installed sites are the person's choice) is over its cap or a space's, or near `minFree`, files
+  go in this order, never a pinned one: low priority before normal before critical; inside a level the file with
+  the most seeders first, then the least recently read. **The last copy** (a file no other device was seen holding
+  in 7 days, in a space that is tracked) is never dropped to make room: the file stays, fetching stops, and a
+  `seed` event `{ action: 'last-copy', space }` says so, so the person decides. A file whose seeders are unknown
+  (mode `browse`) is a cache: it goes. Files of a space in mode `mirror` are not evicted either (they count toward the caps).
