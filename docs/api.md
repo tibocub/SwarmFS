@@ -60,6 +60,7 @@ phrase, removing a device...); `sfs.device` (*sync*) is this device's key.
 | `drive.list(folder, { limit, after, timeout })` | `{ items, complete }` | folders first, then files, by name; `limit` 100 |
 | `drive.get(id)` | entry | `NOT_FOUND` |
 | `drive.fetch(id, localFile, { signal })` | `{ path, bytes }` | `EXISTS`, `NOT_AVAILABLE`, `NOT_FOUND`, `CANCELLED` (abort `signal`: `.part` removed); `bytes` 0 when already held; progress: `sfs.on('sync')` `fetching` `{ id, path, done, size }` |
+| `drive.mkdir(name, { parent })` | entry | an empty folder; in a linked folder the directory is made on disk too; `INVALID_NAME`, `EXISTS`, `NOT_FOUND` (`parent`) |
 | `drive.rename(id, name)` | entry | `INVALID_NAME` |
 | `drive.move(id, folder)` | entry | `MOVE_INTO_SELF`, `NOT_FOUND` |
 | `drive.remove(id)` | | to the bin in a shared space; local files never touched |

@@ -51,6 +51,13 @@ Each file entry carries its `holders`: one per device, from the `held` records o
 devices, plus other people's devices that chose to show their holdings ([sharing.md](sharing.md)).
 `path` is set only for this device.
 
+## Empty folders
+
+`drive.mkdir(name, { parent })` makes a folder record with nothing in it. Under a folder linked on this device it
+also makes the directory on disk (the record first, so the watcher finds it); an empty directory made on disk
+in a linked folder becomes a record by the same pass that adds files. `EXISTS`: `parent` holds that name, or the
+directory is already on disk.
+
 ## Fetching
 
 `drive.fetch(id, localFile)`:
