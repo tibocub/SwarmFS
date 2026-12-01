@@ -155,3 +155,13 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   network) stops `rare` only: pins, reads and a `mirror` space go on, and `pause(false)` runs a round at once. A rare file
   nobody online holds stays due and is tried again next round. Mode `mirror` takes every file of the space the same way
   into `app-storage/mirror/`, in the same order, under the same caps. Files never go into a person's linked folder.
+- **Health and status**, `seed.status({ files })`: `{ cap, limit, used, paused, spaces }` (the device) and per
+  space `{ key, name, kind, mode, cap, used, health, atRisk, atRiskCount, queue, files? }`. `used` splits the bytes
+  held into `pinned` (`kept/`), `requested` (read, or mirrored), `helping` (rare fetches for others) and `cache`
+  (site files read). `health` is the share of the space's bytes, weighted by priority (critical 3, normal 2, low 1), that
+  have at least the wanted seeders (5, 3, 1): 90 % and up is good, 50 to 90 % watch, under 50 % at risk. `atRisk`
+  lists the files with 0 or 1 seeders (100 at most, the fewest first). Both are **estimates**, named so: they know
+  connected peers and last-seen only, and are `null` for a space not in `rare` or `mirror` or before any peer has told.
+  `queue` is the files due, the ones being fetched first with `done` bytes; with `{ files: true }` each file carries
+  `pinned`, `held`, `partial`, `seeders` and `priority`. `sfs.on('seed', fn)` gets `{ action: 'changed' }` (at most
+  one per 250 ms: ask `status()`), `'last-copy'`, `'paused'` and `'resumed'`.

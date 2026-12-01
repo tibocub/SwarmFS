@@ -66,7 +66,7 @@ phrase, removing a device...); `sfs.device` (*sync*) is this device's key.
 | `drive.remove(id)` | | to the bin in a shared space; local files never touched |
 | `drive.on(event, fn)` / `off` | | the space's events: `'change'`, `'peers'`, `'members'`... |
 
-An entry: `{ id, kind: 'folder' | 'file', name, parent, size, hash, mtime, by, holders }`; `mtime`: ms, the content's
+An entry: `{ id, kind: 'folder' | 'file', name, parent, size, hash, mtime, by, holders, seeders }`; `seeders`: other devices seen holding the file in 7 days, or null when unknown; `mtime`: ms, the content's
 modified time (null for a folder); `by`: `{ identity, name } | null`, who last changed the entry; a holder:
 `{ device, identity?, name, online, path }` (`path` only for this device).
 
@@ -146,3 +146,6 @@ A wrong `invites` setting or invite `role` throws a plain `TypeError`.
 | `seed.setPriority(space, id, level)` / `seed.priorityOf(space, id)` | | `id`: a folder, a file or the space key; `'critical'`, `'normal'`, `'low'`; the closest wins; `NOT_FOUND`, `INVALID_PARAMS`, hypergraph's `NOT_ALLOWED` |
 | `seed.pin(space, id)` / `seed.unpin(space, id)` | | local to this device; a folder pins what is under it; `NOT_FOUND` |
 | `seed.pause(on)` *sync* | | holds off `rare` fetching (battery, metered network); `pause(false)` runs a round at once |
+| `seed.status({ files })` | `{ cap, limit, used, paused, spaces }` | per space: mode, cap, `used` (pinned, requested, helping, cache), `health` (estimate), `atRisk`, `queue`, and per file with `files`; see [files.md](files.md#seed-policy) |
+
+Events: `sfs.on('seed', e)`: `{ action: 'changed' | 'last-copy' | 'paused' | 'resumed', space? }`, bounded in rate.
