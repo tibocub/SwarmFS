@@ -62,6 +62,10 @@ devices, plus other people's devices that chose to show their holdings ([sharing
    complete. It stops, resumable later, when every peer says it doesn't hold the file or when no
    progress comes for `fetchTimeout` (30 s by default): `NOT_AVAILABLE`.
 
+The transfer reports its bytes in `fetching` sync events ([sync.md](sync.md#events)). `drive.fetch(id, localFile,
+{ signal })` cancels when `signal` aborts: the download stops, the `.part` file is removed, a `cancelled` event is
+emitted and the call fails with `CANCELLED`. Cancelling never touches a file already complete.
+
 Before starting, it needs an online holder among this person's devices, or any connected device of
 another person (their holdings may be private, so they are asked). Then a `held` record is written.
 

@@ -132,15 +132,23 @@ event is emitted; due files are tried again every 10 s.
   action,   // local → space: 'added' | 'updated' | 'removed' | 'renamed' | 'moved'
             // space → local: 'fetched' | 'trashed' | 'conflict' (and 'renamed', 'moved')
             // state: 'paused' | 'resumed' | 'low-space' | 'skipped' | 'error'
-            // a page's file: 'fetching' (path: its name, size: bytes), when it comes from peers
+            // a file coming from peers: 'fetching' (a page's file: path is its name, no id or done), then
+            // 'fetched' or 'error'; 'cancelled' for a drive.fetch aborted
   space,    // the space key
   path,     // local, absolute
   to,       // renamed, moved: the new path; conflict: the copy's path
   reason,   // paused: 'missing' | 'mass-delete' | 'removed' | 'in-bin'; skipped: 'name' | 'photo' (I2P only); error: the message
   count,    // paused for a mass delete: the files it would remove
   free, floor, // low-space: bytes
+  id,       // fetching, fetched, cancelled, a fetch's error: the entry's id
+  done,     // fetching: bytes verified so far
   size      // fetching: bytes
 }
 ```
+
+A fetch (`drive.fetch`, or a linked folder's) says `fetching` with `done: 0`, then at most 4 times a second
+(not per block) with the bytes verified so far, then `fetched`, or `error` or `cancelled`. A file already
+held, or inside its record, has no transfer and no `fetching`. A linked folder's fetch stopped by a pause or
+an unlink says nothing more: it resumes.
 
 `updated` events for files added on their own carry no `space`.
