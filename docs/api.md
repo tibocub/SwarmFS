@@ -144,3 +144,4 @@ A wrong `invites` setting or invite `role` throws a plain `TypeError`.
 | `seed.setMode(space, mode)` / `seed.getMode(space)` | | `'browse'` (default), `'rare'`, `'mirror'`; `NOT_FOUND`, `INVALID_PARAMS`, `NEEDS_CAP` (`rare` with no cap on the space or the device) |
 | `seed.setCap(space \| null, bytes \| null)` / `seed.getCap(space \| null)` | | `null` space: the device; the lowest cap wins; `INVALID_PARAMS`, `NEEDS_CAP` (removing the cap of a `rare` space) |
 | `seed.setPriority(space, id, level)` / `seed.priorityOf(space, id)` | | `id`: a folder, a file or the space key; `'critical'`, `'normal'`, `'low'`; the closest wins; `NOT_FOUND`, `INVALID_PARAMS`, hypergraph's `NOT_ALLOWED` |
+| `seed.pin(space, id)` / `seed.unpin(space, id)` | | local to this device; a folder pins what is under it; `NOT_FOUND` |

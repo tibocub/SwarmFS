@@ -123,3 +123,8 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   `low`. Written by anyone who may write in the space; the closest target up the tree wins, and for one target the
   latest record. It is a hint: each device weighs it under its own caps, so a member marking everything critical
   can't make a device hold more than its cap. It moves the number of seeders wanted: critical 5, normal 3, low 1.
+- **Pins**, `seed.pin(space, id)` / `seed.unpin(space, id)`: local to this device (a `pin` record of the personal
+  space). A pinned file is fetched into `app-storage/kept/` (as `site.keep` does) and never evicted; a folder (or the
+  space) pins what is under it, now and later. A file already held in a linked folder stays there (it is never
+  evicted either); one in the cache moves to `kept/`. A file nobody online holds is tried again when a peer
+  connects. Unpinned, a file goes back to the cache. In a linked folder in mode `chosen`, pinned files are placed.
