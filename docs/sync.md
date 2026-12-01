@@ -152,3 +152,11 @@ held, or inside its record, has no transfer and no `fetching`. A linked folder's
 an unlink says nothing more: it resumes.
 
 `updated` events for files added on their own carry no `space`.
+
+## Link mode
+
+`drive.link(folder, localPath, { mode })`: `'all'` (the default, what `drive.add(folder)` makes, and what sync did
+before): every file of the folder is fetched and placed. `'chosen'`: only the files pinned on this device
+(`sfs.seed.pin`, a folder pinning what is under it) and the files opened (a `drive.fetch` of the entry) are placed;
+the rest of the folder is listed in the space but not on the disk, and what is placed stays in step both ways like
+any file. Files added on the disk in the folder are published as always. `sfs.links()` says each folder's `mode`.

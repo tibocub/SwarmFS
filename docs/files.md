@@ -102,3 +102,74 @@ a rescan.
 itself or its subtree (`MOVE_INTO_SELF`). `remove` deletes the entry and its subtree, deepest first;
 in a shared space it goes to the bin instead ([sharing.md](sharing.md#the-bin)). Linked folders on
 other devices follow these changes ([sync.md](sync.md#remote-pass)).
+
+## Seed policy
+
+A device can serve only so much, so what it holds for the network is chosen: the rarest and the most important
+data first, within caps. All of it is this device's own choice (records of the personal space written by this
+device only, never read by the person's other devices, and nothing about seeding is written to a files space but
+the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.md#seed-policy).
+
+- **Mode** of a space, `seed.setMode(space, mode)` / `seed.getMode(space)`: `browse` (default: only what was opened
+  or pinned), `rare` (what was asked for, plus the files with fewer seeders than wanted, up to the budget) or
+  `mirror` (everything of the space). `rare` takes a cap, on the space or the device: `NEEDS_CAP` without one (an
+  app suggests the smaller of 5 GB and 10 % of the free disk), and a cap can't be removed from under a `rare` space.
+- **Caps**, `seed.setCap(space | null, bytes | null)`: one optional cap per device and one per space, in bytes.
+  Every cap set is enforced, so the lowest wins; one unset limits nothing. A device with no cap is held to
+  `appStorageMax` (1 GiB unless the instance was opened with another; `Infinity` for none), which is how the cache
+  of site files was capped before. `minFree` is always a floor.
+- **Priority**, `seed.setPriority(space, id, level)` / `seed.priorityOf(space, id)`: a `priority` record in the space,
+  `{ target, level }`, `target` a folder, a file or the space (its key); `level` `critical`, `normal` (default) or
+  `low`. Written by anyone who may write in the space; the closest target up the tree wins, and for one target the
+  latest record. It is a hint: each device weighs it under its own caps, so a member marking everything critical
+  can't make a device hold more than its cap. It moves the number of seeders wanted: critical 5, normal 3, low 1.
+- **Pins**, `seed.pin(space, id)` / `seed.unpin(space, id)`: local to this device (a `pin` record of the personal
+  space). A pinned file is fetched into `app-storage/kept/` (as `site.keep` does) and never evicted; a folder (or the
+  space) pins what is under it, now and later. A file already held in a linked folder stays there (it is never
+  evicted either); one in the cache moves to `kept/`. A file nobody online holds is tried again when a peer
+  connects. Unpinned, a file goes back to the cache. In a linked folder in mode `chosen`, pinned files are placed.
+- **Holdings and seeders.** On connect, and when what a device holds or the file list changes (at most once a
+  second per space), each device sends the members connected in a space one bitmap over the space's file list
+  (its files' ids sorted, files in the bin and inside their records left out) saying which it holds, on a channel
+  (`swarmfs-seed/0`) beside swarmwire's on the member streams `lib/transfer.js` uses. The bitmap carries the file
+  count and a check of the list, so one made over another list (records still arriving) is ignored and asked for
+  again when ours changes. A device in mode `rare` or `mirror` for the space remembers, per other device, the day it
+  last saw it holding each file: `Uint16Array`s indexed by the file's place in the list (2 bytes per file and
+  device), kept in `<instance>/seed/<space>.json` across restarts. Nothing is written to the space, and `showHoldings`
+  is unrelated. **Seeders of a file**: other devices seen holding it in the last 7 days (a connected one counts as
+  it last said); never this device. `drive.list()` and `drive.get()` entries carry `seeders`: a number, or `null`
+  when unknown (mode `browse`, or no peer has told yet, and for a folder). Only spaces in `rare` or `mirror` are tracked,
+  so a small helper's memory stays bounded (docs/performance.md has the numbers).
+- **Eviction** replaces the old read-recency rule. When what a device holds for the network (app storage, but not
+  `kept/`: pins and installed sites are the person's choice) is over its cap or a space's, or near `minFree`, files
+  go in this order, never a pinned one: low priority before normal before critical; inside a level the file with
+  the most seeders first, then the least recently read. **The last copy** (a file no other device was seen holding
+  in 7 days, in a space that is tracked) is never dropped to make room: the file stays, fetching stops, and a
+  `seed` event `{ action: 'last-copy', space }` says so, so the person decides. A file whose seeders are unknown
+  (mode `browse`) is a cache: it goes. Files of a space in mode `mirror` are not evicted either (they count toward the caps).
+- **Rare fetching.** In mode `rare` a round (after a change, a peer connecting or bitmap arriving, `pause(false)`,
+  and every 10 s) picks the files of the space with fewer seeders than wanted (critical 5, normal 3, low 1; only once
+  some peer has said what it holds) in the order priority, then fewest seeders, then random (so devices starting
+  together spread out), and fetches them into `app-storage/rare/` until the space's cap, the device cap or `minFree`
+  stops it (making room only by dropping what is worth less, see Eviction). `seed.pause(true)` (battery, a metered
+  network) stops `rare` only: pins, reads and a `mirror` space go on, and `pause(false)` runs a round at once. A rare file
+  nobody online holds stays due and is tried again next round. Mode `mirror` takes every file of the space the same way
+  into `app-storage/mirror/`, in the same order, under the same caps. Files never go into a person's linked folder.
+- **Health and status**, `seed.status({ files })`: `{ cap, limit, used, paused, spaces }` (the device) and per
+  space `{ key, name, kind, mode, cap, used, health, atRisk, atRiskCount, queue, files? }`. `used` splits the bytes
+  held into `pinned` (`kept/`), `requested` (read, or mirrored), `helping` (rare fetches for others) and `cache`
+  (site files read). `health` is the share of the space's bytes, weighted by priority (critical 3, normal 2, low 1), that
+  have at least the wanted seeders (5, 3, 1): 90 % and up is good, 50 to 90 % watch, under 50 % at risk. `atRisk`
+  lists the files with 0 or 1 seeders (100 at most, the fewest first). Both are **estimates**, named so: they know
+  connected peers and last-seen only, and are `null` for a space not in `rare` or `mirror` or before any peer has told.
+  `queue` is the files due, the ones being fetched first with `done` bytes; with `{ files: true }` each file carries
+  `pinned`, `held`, `partial`, `seeders` and `priority`. `sfs.on('seed', fn)` gets `{ action: 'changed' }` (at most
+  one per 250 ms: ask `status()`), `'last-copy'`, `'paused'` and `'resumed'`.
+- **Upload limit.** `SwarmFS.open(dir, { uploadLimit })` (bytes per second for serving) is refused with
+  `NOT_SUPPORTED`: swarmwire has no such limit yet (request S12 in `specs/requests-to-swarmwire.md`).
+- **The same content in several places.** A hash is held once on disk, but bytes are served only through a `held`
+  record of a space the peer is in, so every entry of a space with that hash that this device reuses gets its own
+  record at the same path (a fetch of a held hash, rare or mirror fetching, pinning), at no transfer. The bitmap
+  for a space is made from that space's records only, so a device never says it holds a file it would refuse to
+  serve there. Eviction groups the records of a path: the bytes count once and every record goes with the file;
+  pinning and unpinning move the file with all its records, and a file pinned in two spaces stays kept until both let go.

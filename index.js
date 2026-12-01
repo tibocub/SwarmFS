@@ -16,3 +16,7 @@ export { SwarmFSError } from './lib/errors.js'
 /** @typedef {import('./lib/swarmfs.js').LinkedFolder} LinkedFolder */
 /** @typedef {import('./lib/swarmfs.js').TrashedFile} TrashedFile */
 /** @typedef {NonNullable<Parameters<typeof import('./lib/swarmfs.js').SwarmFS.open>[1]>} OpenOptions */
+/** @typedef {import('./lib/seed.js').Seed} Seed */
+/** @typedef {import('./lib/seed.js').SeedStatus} SeedStatus */
+/** @typedef {import('./lib/seed.js').SpaceStatus} SpaceStatus */
+/** @typedef {import('./lib/seed.js').SeedEvent} SeedEvent */

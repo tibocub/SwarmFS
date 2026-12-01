@@ -23,7 +23,8 @@ const sfs = await SwarmFS.open(dir, {
   sam,             // { port, bootstrap }: the local I2P router, for 'dual' and 'i2p'
   fetchTimeout,    // ms without progress before a fetch gives up (default 30000)
   minFree,         // bytes a fetch into a linked folder leaves free (default max(5 GB, 5 % of the disk))
-  appStorageMax,   // bytes: app storage's cap (default 1 GiB)
+  appStorageMax,   // bytes: the device's cap when none was set with seed.setCap (default 1 GiB)
+  uploadLimit,     // bytes per second for serving: NOT_SUPPORTED until swarmwire can limit it
   offline          // true: read the folder as it is: no rescan, no name published, never online
 })
 ```
@@ -66,7 +67,7 @@ phrase, removing a device...); `sfs.device` (*sync*) is this device's key.
 | `drive.remove(id)` | | to the bin in a shared space; local files never touched |
 | `drive.on(event, fn)` / `off` | | the space's events: `'change'`, `'peers'`, `'members'`... |
 
-An entry: `{ id, kind: 'folder' | 'file', name, parent, size, hash, mtime, by, holders }`; `mtime`: ms, the content's
+An entry: `{ id, kind: 'folder' | 'file', name, parent, size, hash, mtime, by, holders, seeders }`; `seeders`: other devices seen holding the file in 7 days, or null when unknown; `mtime`: ms, the content's
 modified time (null for a folder); `by`: `{ identity, name } | null`, who last changed the entry; a holder:
 `{ device, identity?, name, online, path }` (`path` only for this device).
 
@@ -74,9 +75,9 @@ modified time (null for a folder); `by`: `{ identity, name } | null`, who last c
 
 | Call | Returns | Notes |
 |---|---|---|
-| `drive.link(folder, localPath)` | | `folder`: an id or `drive.top`; the path is made if missing; `EXISTS`, `NOT_FOUND` |
+| `drive.link(folder, localPath, { mode })` | | `folder`: an id or `drive.top`; the path is made if missing; `mode`: `'all'` (default) or `'chosen'` (only pinned and opened files are placed); `EXISTS`, `NOT_FOUND`, `INVALID_PARAMS` |
 | `sfs.unlink(localPath)` | | no file or entry removed; `NOT_FOUND` |
-| `sfs.links()` | `[{ path, space, folder, paused }]` | `paused`: null, `'missing'`, `'mass-delete'`, `'removed'`, `'in-bin'` |
+| `sfs.links()` | `[{ path, space, folder, mode, paused }]` | `paused`: null, `'missing'`, `'mass-delete'`, `'removed'`, `'in-bin'` |
 | `sfs.confirm(localPath)` | | applies a mass delete; `NOT_FOUND` if not so paused |
 | `sfs.sync()` | | runs until `close()`; resolves after the first pass; calling again returns the same promise |
 | `sfs.rescan()` | | follows the disk once |
@@ -134,3 +135,18 @@ An upload: `{ id, name, size, hash, author }`.
 errors pass through unchanged: `NOT_ALLOWED` (with its reason), `RULE_REJECTED`,
 `INCOMPATIBLE_TYPES`, `INVITE_EXPIRED`, `INVITE_USED_UP`, `INVITE_REVOKED`, `INVITE_INVALID`.
 A wrong `invites` setting or invite `role` throws a plain `TypeError`.
+
+## Seed policy ([files.md](files.md#seed-policy))
+
+`sfs.seed`: what this device holds for the network. Everything here is this device's own setting.
+
+| Call | Returns | Notes |
+|---|---|---|
+| `seed.setMode(space, mode)` / `seed.getMode(space)` | | `'browse'` (default), `'rare'`, `'mirror'`; `NOT_FOUND`, `INVALID_PARAMS`, `NEEDS_CAP` (`rare` with no cap on the space or the device) |
+| `seed.setCap(space \| null, bytes \| null)` / `seed.getCap(space \| null)` | | `null` space: the device; the lowest cap wins; `INVALID_PARAMS`, `NEEDS_CAP` (removing the cap of a `rare` space) |
+| `seed.setPriority(space, id, level)` / `seed.priorityOf(space, id)` | | `id`: a folder, a file or the space key; `'critical'`, `'normal'`, `'low'`; the closest wins; `NOT_FOUND`, `INVALID_PARAMS`, hypergraph's `NOT_ALLOWED` |
+| `seed.pin(space, id)` / `seed.unpin(space, id)` | | local to this device; a folder pins what is under it; `NOT_FOUND` |
+| `seed.pause(on)` *sync* | | holds off `rare` fetching (battery, metered network); `pause(false)` runs a round at once |
+| `seed.status({ files })` | `{ cap, limit, used, paused, spaces }` | per space: mode, cap, `used` (pinned, requested, helping, cache), `health` (estimate), `atRisk`, `queue`, and per file with `files`; see [files.md](files.md#seed-policy) |
+
+Events: `sfs.on('seed', e)`: `{ action: 'changed' | 'last-copy' | 'paused' | 'resumed', space? }`, bounded in rate.
