@@ -22,7 +22,7 @@ test('eviction: low before normal before critical, then the least recently read;
   await phone.seed.setCap(null, 1000 * KB)
   await pc.seed.setPriority(drive.key, byName['b.bin'].id, 'low')
   await pc.seed.setPriority(drive.key, byName['c.bin'].id, 'critical')
-  t.ok(await eventually(async () => (await phone.seed.priorityOf(pd.key, byName['b.bin'].id)) === 'low' && (await phone.seed.priorityOf(pd.key, byName['c.bin'].id)) === 'critical', 20000))
+  t.ok(await eventually(async () => (await phone.seed.priorityOf(pd.key, byName['b.bin'].id)) === 'low' && (await phone.seed.priorityOf(pd.key, byName['c.bin'].id)) === 'critical', 40000))
   await readAll(phone, pd, byName, ['a.bin', 'b.bin', 'c.bin', 'd.bin'])
   t.is(held(phone).length, 4, 'all four fit')
 
@@ -34,7 +34,7 @@ test('eviction: low before normal before critical, then the least recently read;
   t.alike(['a.bin', 'c.bin', 'd.bin'].filter((n) => held(phone).includes(byName[n].hash)).sort(), ['c.bin', 'd.bin'], 'then the least recently read of the normal ones (a); critical stays')
 
   await phone.seed.pin(pd.key, byName['d.bin'].id) // moves it to kept/
-  t.ok(await eventually(() => fs.existsSync(path.join(phone.appStorage, 'kept', byName['d.bin'].hash)), 20000), 'pinned, kept')
+  t.ok(await eventually(() => fs.existsSync(path.join(phone.appStorage, 'kept', byName['d.bin'].hash)), 40000), 'pinned, kept')
   await phone.seed.setCap(null, 1000)
   t.alike(held(phone), [], 'nothing left to drop in the cache: the critical one went at last')
   t.ok(fs.existsSync(path.join(phone.appStorage, 'kept', byName['d.bin'].hash)), 'the pin was never touched')

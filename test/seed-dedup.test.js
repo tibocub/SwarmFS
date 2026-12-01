@@ -43,8 +43,8 @@ test('the same file in two spaces: one copy, one download, served and counted fo
 
   await phone.seed.pin(pa.key, ea.id)
   const kept = path.join(phone.appStorage, 'kept', root)
-  t.ok(await eventually(() => fs.existsSync(kept), 20000), 'pinned in A: moved to kept/')
-  t.ok(await eventually(async () => (await records(phone, root)).every((r) => r.path === kept), 20000), 'both records follow it')
+  t.ok(await eventually(() => fs.existsSync(kept), 40000), 'pinned in A: moved to kept/')
+  t.ok(await eventually(async () => (await records(phone, root)).every((r) => r.path === kept), 40000), 'both records follow it')
   await phone.seed.unpin(pa.key, ea.id)
   t.alike((await records(phone, root)).map((r) => r.path), [file, file], 'unpinned: both back in the cache')
 

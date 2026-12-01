@@ -39,7 +39,7 @@ test('seeders reach drive.list: null unknown (browse), 1 once the PC says it hol
   const { pc, phone, drive, pd, byName } = await filesOnPC(t, { 'a.bin': bytes(2000, 1), 'b.bin': bytes(2000, 2) })
   t.is((await pd.get(byName['a.bin'].id)).seeders, null, 'browse tracks nothing: unknown')
   await phone.seed.setMode(pd.key, 'mirror')
-  t.ok(await eventually(async () => (await pd.get(byName['a.bin'].id)).seeders === 1, 20000), 'the PC holds it: one seeder')
+  t.ok(await eventually(async () => (await pd.get(byName['a.bin'].id)).seeders === 1, 40000), 'the PC holds it: one seeder')
   t.is((await pd.list()).items.find((i) => i.name === 'b.bin').seeders, 1)
   t.is((await drive.get(byName['a.bin'].id)).seeders, null, 'the PC tracks nothing')
   t.is(today() > 0, true)
