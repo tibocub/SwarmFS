@@ -134,3 +134,12 @@ An upload: `{ id, name, size, hash, author }`.
 errors pass through unchanged: `NOT_ALLOWED` (with its reason), `RULE_REJECTED`,
 `INCOMPATIBLE_TYPES`, `INVITE_EXPIRED`, `INVITE_USED_UP`, `INVITE_REVOKED`, `INVITE_INVALID`.
 A wrong `invites` setting or invite `role` throws a plain `TypeError`.
+
+## Seed policy ([files.md](files.md#seed-policy))
+
+`sfs.seed`: what this device holds for the network. Everything here is this device's own setting.
+
+| Call | Returns | Notes |
+|---|---|---|
+| `seed.setMode(space, mode)` / `seed.getMode(space)` | | `'browse'` (default), `'rare'`, `'mirror'`; `NOT_FOUND`, `INVALID_PARAMS`, `NEEDS_CAP` (`rare` with no cap on the space or the device) |
+| `seed.setCap(space \| null, bytes \| null)` / `seed.getCap(space \| null)` | | `null` space: the device; the lowest cap wins; `INVALID_PARAMS`, `NEEDS_CAP` (removing the cap of a `rare` space) |

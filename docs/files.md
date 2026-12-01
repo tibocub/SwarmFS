@@ -102,3 +102,19 @@ a rescan.
 itself or its subtree (`MOVE_INTO_SELF`). `remove` deletes the entry and its subtree, deepest first;
 in a shared space it goes to the bin instead ([sharing.md](sharing.md#the-bin)). Linked folders on
 other devices follow these changes ([sync.md](sync.md#remote-pass)).
+
+## Seed policy
+
+A device can serve only so much, so what it holds for the network is chosen: the rarest and the most important
+data first, within caps. All of it is this device's own choice (records of the personal space written by this
+device only, never read by the person's other devices, and nothing about seeding is written to a files space but
+the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.md#seed-policy).
+
+- **Mode** of a space, `seed.setMode(space, mode)` / `seed.getMode(space)`: `browse` (default: only what was opened
+  or pinned), `rare` (what was asked for, plus the files with fewer seeders than wanted, up to the budget) or
+  `mirror` (everything of the space). `rare` takes a cap, on the space or the device: `NEEDS_CAP` without one (an
+  app suggests the smaller of 5 GB and 10 % of the free disk), and a cap can't be removed from under a `rare` space.
+- **Caps**, `seed.setCap(space | null, bytes | null)`: one optional cap per device and one per space, in bytes.
+  Every cap set is enforced, so the lowest wins; one unset limits nothing. A device with no cap is held to
+  `appStorageMax` (1 GiB unless the instance was opened with another; `Infinity` for none), which is how the cache
+  of site files was capped before. `minFree` is always a floor.
