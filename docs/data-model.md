@@ -10,7 +10,7 @@ is `null`).
 | Type | Fields | Index | Who writes |
 |---|---|---|---|
 | `folder` | `name`, `parent`, `from`, `binned` | `parent` | any member (`editable: 'members'`) |
-| `file` | `name`, `parent`, `content`, `base`, `from`, `binned`, `data` | `parent` | any member; in a site's pages, the owner and admins |
+| `file` | `name`, `parent`, `content`, `base`, `from`, `binned`, `data`, `mtime` | `parent` | any member; in a site's pages, the owner and admins |
 | `profile` | `name` | | each member, one per member |
 | `has` | `root` | `root` | each device of a person showing holdings |
 | `upload` | `name`, `content`, `data` | | members who may post; edits by the author only |
@@ -21,6 +21,7 @@ is `null`).
 - `base`: the contents this version replaced, newest first: up to 16 roots separated by spaces.
   It tells a newer version (whose history holds the local one) from a concurrent edit.
 - `from`, `binned`: in the bin, where the entry was and when (ms). Restored: `''` and `0`.
+- `mtime`: ms, the file's modified time when its content was hashed (an entry made without it gives `null`).
 - `data`: the bytes, when the file is at most 60 KiB and the space inlines (a site's pages, uploads).
 
 `profile` and `site` are hypergraph *shared* types: in a private space that hides its history (an encrypted

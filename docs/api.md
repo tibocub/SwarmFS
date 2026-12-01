@@ -65,7 +65,8 @@ phrase, removing a device...); `sfs.device` (*sync*) is this device's key.
 | `drive.remove(id)` | | to the bin in a shared space; local files never touched |
 | `drive.on(event, fn)` / `off` | | the space's events: `'change'`, `'peers'`, `'members'`... |
 
-An entry: `{ id, kind: 'folder' | 'file', name, parent, size, hash, holders }`; a holder:
+An entry: `{ id, kind: 'folder' | 'file', name, parent, size, hash, mtime, by, holders }`; `mtime`: ms, the content's
+modified time (null for a folder); `by`: `{ identity, name } | null`, who last changed the entry; a holder:
 `{ device, identity?, name, online, path }` (`path` only for this device).
 
 ## Linked folders and sync ([sync.md](sync.md))

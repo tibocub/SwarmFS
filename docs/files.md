@@ -44,6 +44,9 @@ then files, each by name. `complete` is false while a device holding more of the
 what is listed is true, but more may exist. `timeout` waits that long for records other devices
 know of.
 
+Each entry carries `mtime` (files: the content's modified time, ms, kept in the record) and `by` (who wrote its
+current version: the person of the record's device, with their profile name), `null` when unknown.
+
 Each file entry carries its `holders`: one per device, from the `held` records of this person's
 devices, plus other people's devices that chose to show their holdings ([sharing.md](sharing.md)).
 `path` is set only for this device.
