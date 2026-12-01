@@ -84,3 +84,38 @@ space marking all critical can't pass its cap; link mode `chosen`; nothing about
 
 Phase 2: holding only the rarest groups of big files (F18: swarmwire's per-group `have` and a download that keeps
 seeding after a restart); erasure coding; placeholders; announce slots for all spaces (hypergraph).
+
+## Notes from building phase 1
+
+Decisions where the spec was silent or unclear; each is the smallest reasonable thing.
+
+- **Device cap and `appStorageMax`.** A device with no cap set is held to `appStorageMax` (1 GiB by default, as the
+  site cache always was), so "an unset one limits nothing" holds for a space, not for the device. `appStorageMax`
+  given by the caller counts as a device cap for `NEEDS_CAP`; the default does not. `Infinity` means none.
+- **What the caps count.** What a device holds for the network in app storage (the cache, `rare/`, `mirror/`), not
+  `kept/` (pins, installed sites): those are the person's choice and are never evicted, so counting them would
+  empty the cache. `status().used` still reports them (`pinned`).
+- **Where files go.** Rare fetches in `app-storage/rare/`, mirror ones in `app-storage/mirror/` (not evicted, but
+  counted in the caps), pins in `kept/`. `requested` in `status()` is what was read plus what is mirrored; `cache` is
+  site files read; `helping` is `rare/`.
+- **Unknown seeders.** A file in a space not in `rare` or `mirror` (or before any peer has told) has `seeders: null`
+  and is evictable like the old cache; only a *known* 0 is a last copy.
+- **Tracked spaces.** Receiving and keeping last-seen only happens in `rare` and `mirror`; every device still sends its
+  bitmaps for all spaces. A bitmap carries the list's count and a checksum; one over another list is ignored, and
+  asked again when ours changes.
+- **Last-seen of a connected peer** counts as it last said (not aged); at disconnect, what it held is stamped that day.
+- **Pins in a linked folder.** A pinned file already held in a linked folder (or alone elsewhere) is not copied into
+  `kept/`: it is never evicted there. Only a cached file moves to `kept/`. A pinned entry that is removed from the space
+  leaves its `kept/` copy until unpinned.
+- **"Opened" for link mode `chosen`** is a `drive.fetch` of the entry (not by the seed loop itself), remembered as a
+  `pin` record of kind `open`. Mirror and rare files already held in `rare/` stay there if the mode changes.
+- **Making room for a fetch** drops only what is worth less: a lower priority, or at the same level a file with more
+  seeders than wanted. A space's cap is an eviction bound for its own files only.
+- **Health** is `null` until a peer has told; sites are listed in `status()` (kind `site`, cache only) but are not
+  seeded by this policy.
+- **Records added** (permanent): personal `seed`, `pin`; space `priority` (rule `swarmfs/priority-v1`); field `mode`
+  on `added`. The last-seen state is a file per space in `<instance>/seed/`, rewritten at most every 10 s when it changed.
+- **Measured** (perf `seed`): the rarity state costs about 12 bytes per file with 5 devices and 61 with 50 (the file
+  ids are the records' own strings), against the model's 320 and 675; a bitmap is 0.16 bytes per file.
+- **Not done:** FR-011 (refused with `NOT_SUPPORTED`), phase 2, the number of wanted seeders per space (constants 5/3/1),
+  parallel rare downloads (one at a time per space).
