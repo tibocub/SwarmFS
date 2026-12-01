@@ -3,6 +3,13 @@ import fs from 'fs'
 import path from 'path'
 import { device, sharedPair, eventually, writeTree, tmpDir, filesOnPC, syncEvents, bytes, codeOf, linkedPair } from './helpers.js'
 
+// Bare has no AbortController: fetch only needs `aborted` and add/removeEventListener from a signal.
+function controller () {
+  if (globalThis.AbortController) return new AbortController()
+  const signal = { aborted: false, fns: new Set(), addEventListener (_, fn) { this.fns.add(fn) }, removeEventListener (_, fn) { this.fns.delete(fn) } }
+  return { signal, abort () { signal.aborted = true; for (const fn of signal.fns) fn() } }
+}
+
 test('an entry carries the content mtime and who last changed it', async (t) => {
   const sfs = await device(t)
   await sfs.setName('Ann')
@@ -55,7 +62,7 @@ test('cancel: the promise says CANCELLED, no .part is left, cancelled is emitted
   const { id } = byName['big.bin']
   const events = syncEvents(phone)
   const target = path.join(out, 'big.bin')
-  const ctl = new AbortController()
+  const ctl = controller()
   const result = codeOf(pd.fetch(id, target, { signal: ctl.signal }))
   await events.wait((e) => e.action === 'fetching' && e.done > 0)
   ctl.abort()
