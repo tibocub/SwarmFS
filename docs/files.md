@@ -118,3 +118,8 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   Every cap set is enforced, so the lowest wins; one unset limits nothing. A device with no cap is held to
   `appStorageMax` (1 GiB unless the instance was opened with another; `Infinity` for none), which is how the cache
   of site files was capped before. `minFree` is always a floor.
+- **Priority**, `seed.setPriority(space, id, level)` / `seed.priorityOf(space, id)`: a `priority` record in the space,
+  `{ target, level }`, `target` a folder, a file or the space (its key); `level` `critical`, `normal` (default) or
+  `low`. Written by anyone who may write in the space; the closest target up the tree wins, and for one target the
+  latest record. It is a hint: each device weighs it under its own caps, so a member marking everything critical
+  can't make a device hold more than its cap. It moves the number of seeders wanted: critical 5, normal 3, low 1.
