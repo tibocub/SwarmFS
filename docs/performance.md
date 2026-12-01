@@ -23,6 +23,12 @@ Each at two sizes, on a local DHT, built with the tests' own helpers:
 - `shared.mjs`: a space shared by two people.
 - `site.mjs`: a small site's first visit, an app instance's first visit, an install, and a read
   with the publisher offline.
+- `seed.mjs`: the seed policy ([files.md](files.md#seed-policy)): the memory of the rarity state per file (5 and 50
+  devices: about 12 to 20 and 61 to 76 bytes per file, the file ids themselves being the records' own strings, so
+  100,000 files and 5 devices take 1.2 MB), a bitmap taken in over 10,000 files (5 ms) and the seeders of every
+  one of them for 50 devices (8 ms), the bitmap a connect or a change sends (a real space: 0.16 bytes per file, so
+  12.5 KB for 100,000 files; made from the records in 48 ms for 2,000), and two phones taking a file from the PC
+  in mode `rare` (about 0.6 s on a local DHT).
 
 Peers that would be on other machines run in their own processes (`perf/harness.mjs` `child`).
 Scenarios run one at a time at below-normal priority. Temp data goes to `PERF_TMP`, else `.tmp/perf`
