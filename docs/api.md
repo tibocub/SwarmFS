@@ -74,9 +74,9 @@ modified time (null for a folder); `by`: `{ identity, name } | null`, who last c
 
 | Call | Returns | Notes |
 |---|---|---|
-| `drive.link(folder, localPath)` | | `folder`: an id or `drive.top`; the path is made if missing; `EXISTS`, `NOT_FOUND` |
+| `drive.link(folder, localPath, { mode })` | | `folder`: an id or `drive.top`; the path is made if missing; `mode`: `'all'` (default) or `'chosen'` (only pinned and opened files are placed); `EXISTS`, `NOT_FOUND`, `INVALID_PARAMS` |
 | `sfs.unlink(localPath)` | | no file or entry removed; `NOT_FOUND` |
-| `sfs.links()` | `[{ path, space, folder, paused }]` | `paused`: null, `'missing'`, `'mass-delete'`, `'removed'`, `'in-bin'` |
+| `sfs.links()` | `[{ path, space, folder, mode, paused }]` | `paused`: null, `'missing'`, `'mass-delete'`, `'removed'`, `'in-bin'` |
 | `sfs.confirm(localPath)` | | applies a mass delete; `NOT_FOUND` if not so paused |
 | `sfs.sync()` | | runs until `close()`; resolves after the first pass; calling again returns the same promise |
 | `sfs.rescan()` | | follows the disk once |
