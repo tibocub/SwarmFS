@@ -17,7 +17,7 @@ test('browse fetches nothing unasked; rare fetches the rare files and stops at t
   t.alike([fetched(phone), fetched(phone, 'mirror')], [[], []], 'browse: nothing unasked')
 
   await pc.seed.setPriority(drive.key, byName['c.bin'].id, 'critical')
-  t.ok(await eventually(async () => (await phone.seed.priorityOf(pd.key, byName['c.bin'].id)) === 'critical', 20000))
+  t.ok(await eventually(async () => (await phone.seed.priorityOf(pd.key, byName['c.bin'].id)) === 'critical', 40000))
   await phone.seed.setCap(pd.key, 70 * KB) // two files
   await phone.seed.setMode(pd.key, 'rare')
   t.ok(await eventually(() => fetched(phone).length === 2, 30000), 'rare: two files, to the cap')

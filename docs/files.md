@@ -167,3 +167,9 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   one per 250 ms: ask `status()`), `'last-copy'`, `'paused'` and `'resumed'`.
 - **Upload limit.** `SwarmFS.open(dir, { uploadLimit })` (bytes per second for serving) is refused with
   `NOT_SUPPORTED`: swarmwire has no such limit yet (request S12 in `specs/requests-to-swarmwire.md`).
+- **The same content in several places.** A hash is held once on disk, but bytes are served only through a `held`
+  record of a space the peer is in, so every entry of a space with that hash that this device reuses gets its own
+  record at the same path (a fetch of a held hash, rare or mirror fetching, pinning), at no transfer. The bitmap
+  for a space is made from that space's records only, so a device never says it holds a file it would refuse to
+  serve there. Eviction groups the records of a path: the bytes count once and every record goes with the file;
+  pinning and unpinning move the file with all its records, and a file pinned in two spaces stays kept until both let go.
