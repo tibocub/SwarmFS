@@ -147,3 +147,11 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   in 7 days, in a space that is tracked) is never dropped to make room: the file stays, fetching stops, and a
   `seed` event `{ action: 'last-copy', space }` says so, so the person decides. A file whose seeders are unknown
   (mode `browse`) is a cache: it goes. Files of a space in mode `mirror` are not evicted either (they count toward the caps).
+- **Rare fetching.** In mode `rare` a round (after a change, a peer connecting or bitmap arriving, `pause(false)`,
+  and every 10 s) picks the files of the space with fewer seeders than wanted (critical 5, normal 3, low 1; only once
+  some peer has said what it holds) in the order priority, then fewest seeders, then random (so devices starting
+  together spread out), and fetches them into `app-storage/rare/` until the space's cap, the device cap or `minFree`
+  stops it (making room only by dropping what is worth less, see Eviction). `seed.pause(true)` (battery, a metered
+  network) stops `rare` only: pins, reads and a `mirror` space go on, and `pause(false)` runs a round at once. A rare file
+  nobody online holds stays due and is tried again next round. Mode `mirror` takes every file of the space the same way
+  into `app-storage/mirror/`, in the same order, under the same caps. Files never go into a person's linked folder.
