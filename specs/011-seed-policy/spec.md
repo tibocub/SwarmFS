@@ -63,8 +63,9 @@ to a last-seen array, plus one bitmap per device, Node 22): about **320 bytes pe
 10,000 files; 31 MB for 100,000; 300 MB for 1,000,000) and about 675 bytes per file with 50 devices (64 MB for
 100,000). So 100,000 tracked files fit a small helper; a million do not. Store it as dense arrays indexed by the
 file's place in the space's list, one `Uint16Array` of days since an epoch per device (2 bytes per file per device:
-10 MB for a million files and 5 devices), and a helper tracks only spaces in `mirror` or `rare`. Measure the real
-engine in a `perf` scenario (FR-012).
+10 MB for a million files and 5 devices), and a helper tracks only spaces in `mirror` or `rare`. swarmwire's per-root holdings
+(`want`/`have` for every file) cost about 330 bytes per file and peer, 159 MB for 100,000 files and 5 peers, so they are used
+only for the big files of phase 2. Measure the real engine in a `perf` scenario (FR-012).
 
 ## Perf scenarios
 
