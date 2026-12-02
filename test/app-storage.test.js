@@ -48,3 +48,18 @@ test('the owner keeps uploads: readable after the poster leaves; removed, the ke
   await site.removeUpload(up.id)
   t.ok(await eventually(() => !fs.existsSync(kept), 15000), 'removed: the kept copy goes')
 })
+
+test('a cached file whose seeders are unknown is kept when nobody else is online: it may be the last copy', { timeout: 120000 }, async (t) => {
+  const { alice, site } = await aliceSite(t, big)
+  const dave = await person(t, 'dave', { appStorageMax: 250 * KB })
+  const ds = await dave.visit(await site.invite({ role: 'reader' }))
+  await ds.read('a.bin')
+  await ds.read('b.bin')
+  t.is(stored(dave).length, 2)
+  const events = []
+  dave.on('seed', (e) => events.push(e.action))
+  await alice.close() // the only other device is gone
+  await dave.seed.setCap(null, 100 * KB) // two files do not fit now
+  t.is(stored(dave).length, 2, 'both stay: the cap is passed rather than the last copy lost')
+  t.ok(events.includes('last-copy'), 'and the person is told')
+})

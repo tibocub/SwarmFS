@@ -99,7 +99,8 @@ Decisions where the spec was silent or unclear; each is the smallest reasonable 
   counted in the caps), pins in `kept/`. `requested` in `status()` is what was read plus what is mirrored; `cache` is
   site files read; `helping` is `rare/`.
 - **Unknown seeders.** A file in a space not in `rare` or `mirror` (or before any peer has told) has `seeders: null`
-  and is evictable like the old cache; only a *known* 0 is a last copy.
+  and is evictable like the old cache only while another device is connected in its space; with nobody there it counts as a
+  possible last copy (kept, `last-copy` event), as a known 0 does.
 - **Tracked spaces.** Receiving and keeping last-seen only happens in `rare` and `mirror`; every device still sends its
   bitmaps for all spaces. A bitmap carries the list's count and a checksum; one over another list is ignored, and
   asked again when ours changes.
@@ -117,5 +118,19 @@ Decisions where the spec was silent or unclear; each is the smallest reasonable 
   on `added`. The last-seen state is a file per space in `<instance>/seed/`, rewritten at most every 10 s when it changed.
 - **Measured** (perf `seed`): the rarity state costs about 12 bytes per file with 5 devices and 61 with 50 (the file
   ids are the records' own strings), against the model's 320 and 675; a bitmap is 0.16 bytes per file.
-- **Not done:** FR-011 (refused with `NOT_SUPPORTED`), phase 2, the number of wanted seeders per space (constants 5/3/1),
-  parallel rare downloads (one at a time per space).
+- **Not done:** nothing of phase 1 (FR-011, the wanted seeders per space and parallel rare downloads came after).
+
+## Notes from building phase 2
+
+- **Upload limit** (FR-011): swarmwire's `uploadLimit` (S12) through `SwarmFS.open` and `seed.setUploadLimit` (remembered in
+  the device's `seed` record, field `upload`); the option wins.
+- **Wanted seeders per space** (`seed` record field `wanted`): `n` normal, `n + 2` critical, `max(1, n - 2)` low.
+- **Parallel rare fetches**: 3 files of a space at once; in-flight bytes count in the caps.
+- **Unknown seeders** in eviction weigh as the wanted number (3), and are a possible last copy while nobody else is connected.
+- **Circle copies** count in the device cap (`hg.holding().used`), ahead of the cache; hypergraph's `share` stays its own limit
+  for them, so the sum can pass the cap only if the copies alone do.
+- **Partial holding** (F18, `lib/partial.js`): in `rare`, a file from `partialMin` is held in the rarest blocks (at least
+  four per file, 64 MiB at most), per-group holders from swarmwire's `Download.holders`, taken with `fetchGroups`, reopened
+  with `groups: []` (S13). Block rarity is sampled and counts connected peers only. A whole fetch of that file drops the
+  part first. Not done: topping up a block half taken before a crash is automatic only as the block is asked again;
+  no per-block eviction; a partial holder is not counted in `seeders`.
