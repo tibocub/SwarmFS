@@ -146,7 +146,8 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   the most seeders first, then the least recently read. **The last copy** (a file no other device was seen holding
   in 7 days, in a space that is tracked) is never dropped to make room: the file stays, fetching stops, and a
   `seed` event `{ action: 'last-copy', space }` says so, so the person decides. A file whose seeders are unknown
-  (mode `browse`) is a cache: it goes. Files of a space in mode `mirror` are not evicted either (they count toward the caps).
+  (mode `browse`, no peer has told) is a cache and goes only while another device is connected in its space; with nobody
+  there it may be the last copy, so it stays (the cap is passed) and the same event is sent. Files of a space in mode `mirror` are not evicted either (they count toward the caps).
 - **Rare fetching.** In mode `rare` a round (after a change, a peer connecting or bitmap arriving, `pause(false)`,
   and every 10 s) picks the files of the space with fewer seeders than wanted (critical 5, normal 3, low 1; only once
   some peer has said what it holds) in the order priority, then fewest seeders, then random (so devices starting
@@ -173,8 +174,8 @@ the `priority` hints). `sfs.seed` holds the calls; the table is in [api.md](api.
   comes first: the cache, `rare` and `mirror` get what is left. Hypergraph keeps its own `share` for the copies.
 - **Several files at once.** `rare` and `mirror` fetch up to 3 files of a space at a time; the bytes of the files
   being fetched count in the caps, so the cap is not passed.
-- **Unknown seeders.** For eviction a file whose seeders are not known weighs as the wanted number: one known to have
-  more goes first, one known to have fewer goes later.
+- **Unknown seeders.** For eviction a file whose seeders are not known weighs as the wanted number, and is kept as a
+  possible last copy while no other device is connected in its space.
 - **Big files in part.** In mode `rare` a file of `partialMin` bytes (256 MB) or more is not fetched whole. It is split
   in at least four blocks (64 MiB at most), and the device takes the blocks fewest connected peers hold, while it is
   under the caps, into `rare/<root>` with swarmwire's part file (`<root>.swarmwire-part`) beside it. It serves them to the

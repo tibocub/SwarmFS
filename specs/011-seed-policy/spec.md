@@ -99,7 +99,8 @@ Decisions where the spec was silent or unclear; each is the smallest reasonable 
   counted in the caps), pins in `kept/`. `requested` in `status()` is what was read plus what is mirrored; `cache` is
   site files read; `helping` is `rare/`.
 - **Unknown seeders.** A file in a space not in `rare` or `mirror` (or before any peer has told) has `seeders: null`
-  and is evictable like the old cache; only a *known* 0 is a last copy.
+  and is evictable like the old cache only while another device is connected in its space; with nobody there it counts as a
+  possible last copy (kept, `last-copy` event), as a known 0 does.
 - **Tracked spaces.** Receiving and keeping last-seen only happens in `rare` and `mirror`; every device still sends its
   bitmaps for all spaces. A bitmap carries the list's count and a checksum; one over another list is ignored, and
   asked again when ours changes.
@@ -125,7 +126,7 @@ Decisions where the spec was silent or unclear; each is the smallest reasonable 
   the device's `seed` record, field `upload`); the option wins.
 - **Wanted seeders per space** (`seed` record field `wanted`): `n` normal, `n + 2` critical, `max(1, n - 2)` low.
 - **Parallel rare fetches**: 3 files of a space at once; in-flight bytes count in the caps.
-- **Unknown seeders** in eviction weigh as the wanted number (3), not as infinity.
+- **Unknown seeders** in eviction weigh as the wanted number (3), and are a possible last copy while nobody else is connected.
 - **Circle copies** count in the device cap (`hg.holding().used`), ahead of the cache; hypergraph's `share` stays its own limit
   for them, so the sum can pass the cap only if the copies alone do.
 - **Partial holding** (F18, `lib/partial.js`): in `rare`, a file from `partialMin` is held in the rarest blocks (at least
