@@ -70,7 +70,7 @@ test('history of a file through add, edit, rename, move, bin and restore; restor
   t.is(await codeOf(drive.restore(e.id, 2)), 'CONTENT_UNAVAILABLE', 'purged: no holder online')
   t.is(await codeOf(drive.restore(e.id, 99)), 'NOT_FOUND')
   t.is(await codeOf(drive.restore(docs.id, 1)), 'INVALID_PARAMS', 'a folder has no content')
-  t.is(await codeOf(drive.restore(e.id, 2, { signal: AbortSignal.abort() })), 'CANCELLED')
+  t.is(await codeOf(drive.restore(e.id, 2, { signal: { aborted: true, addEventListener () {}, removeEventListener () {} } })), 'CANCELLED')
 })
 
 test('history of a folder: its subtree, paged, by author', { timeout: 120000 }, async (t) => {
