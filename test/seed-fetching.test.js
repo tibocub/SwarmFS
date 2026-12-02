@@ -82,3 +82,15 @@ test('rare fetches several files at once and still stops at the cap', { timeout:
   await sleep(3000)
   t.is(fetched(phone).length, 4, 'in-flight files counted: not five or six')
 })
+
+test('the device cap is shared with what this device holds for its circles', { timeout: 120000 }, async (t) => {
+  const { phone, pd } = await filesOnPC(t, { 'a.bin': bytes(30 * KB, 1), 'b.bin': bytes(30 * KB, 2) }, { minFree: 0 })
+  await phone.seed.setCap(null, 100 * KB)
+  phone.hg.holding = () => ({ on: true, bytes: 100 * KB, used: 80 * KB }) // circle copies, as hypergraph says
+  await phone.seed.setMode(pd.key, 'rare')
+  await sleep(4000)
+  t.alike(fetched(phone), [], '20 KB left of the budget: not even one 30 KB file')
+  phone.hg.holding = () => ({ on: true, bytes: 100 * KB, used: 35 * KB })
+  await phone.seed.setCap(null, 101 * KB) // a change wakes the loop
+  t.ok(await eventually(() => fetched(phone).length === 2, 40000), '65 KB left: both')
+})

@@ -24,7 +24,8 @@ const sfs = await SwarmFS.open(dir, {
   fetchTimeout,    // ms without progress before a fetch gives up (default 30000)
   minFree,         // bytes a fetch into a linked folder leaves free (default max(5 GB, 5 % of the disk))
   appStorageMax,   // bytes: the device's cap when none was set with seed.setCap (default 1 GiB)
-  uploadLimit,     // bytes per second for serving: NOT_SUPPORTED until swarmwire can limit it
+  uploadLimit,     // bytes per second for serving, all peers together (wins over seed.setUploadLimit)
+  partialMin,      // bytes: in mode 'rare' a file this big is held in part, its rarest groups (default 256 MB)
   offline          // true: read the folder as it is: no rescan, no name published, never online
 })
 ```
@@ -145,6 +146,8 @@ A wrong `invites` setting or invite `role` throws a plain `TypeError`.
 | `seed.setMode(space, mode)` / `seed.getMode(space)` | | `'browse'` (default), `'rare'`, `'mirror'`; `NOT_FOUND`, `INVALID_PARAMS`, `NEEDS_CAP` (`rare` with no cap on the space or the device) |
 | `seed.setCap(space \| null, bytes \| null)` / `seed.getCap(space \| null)` | | `null` space: the device; the lowest cap wins; `INVALID_PARAMS`, `NEEDS_CAP` (removing the cap of a `rare` space) |
 | `seed.setPriority(space, id, level)` / `seed.priorityOf(space, id)` | | `id`: a folder, a file or the space key; `'critical'`, `'normal'`, `'low'`; the closest wins; `NOT_FOUND`, `INVALID_PARAMS`, hypergraph's `NOT_ALLOWED` |
+| `seed.setWanted(space, n \| null)` / `seed.wanted(space, level)` *sync* | | how many other seeders a file should have: `n` for normal, `n + 2` critical, `n - 2` low (at least 1); 3 until set; `INVALID_PARAMS` unless 1 to 20 |
+| `seed.setUploadLimit(bytes \| null)` / `seed.getUploadLimit()` | | most this device sends to everyone together, bytes per second; remembered; `SwarmFS.open`'s `uploadLimit` wins; `INVALID_PARAMS` |
 | `seed.pin(space, id)` / `seed.unpin(space, id)` | | local to this device; a folder pins what is under it; `NOT_FOUND` |
 | `seed.pause(on)` *sync* | | holds off `rare` fetching (battery, metered network); `pause(false)` runs a round at once |
 | `seed.status({ files })` | `{ cap, limit, used, paused, spaces }` | per space: mode, cap, `used` (pinned, requested, helping, cache), `health` (estimate), `atRisk`, `queue`, and per file with `files`; see [files.md](files.md#seed-policy) |
