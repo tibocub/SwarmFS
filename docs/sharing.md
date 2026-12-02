@@ -48,6 +48,34 @@ move the local copies to their trash; those copies stay held, so a restore finds
 - `drive.emptyBin()`: an owner or admin deletes everything; anyone else only what they added,
   with all under it. Returns `{ removed, kept }`.
 
+## Folder rules
+
+A space's roles apply to the whole space. A **folder rule** limits who *writes* in one folder and below
+(reading is never restricted: a folder some people must not read is a space of its own).
+
+- `drive.setFolderRule(folder, { minRole, members })`: owner and admins only. `minRole` is the lowest role that
+  writes (`'admin'`, `'moderator'`, `'member'`...; an invited editor is a `member`); `members` overrides per
+  person (`{ identity, write }`, either way, beating `minRole`). `{}` removes the rule; `drive.top` is the whole space.
+- The nearest rule up the tree decides; a folder with none is as the space's roles say. A rule that names only
+  members leaves everyone else to the rule above. Owner and admins write everywhere, whatever a rule says, and a
+  rule never gives a right the role lacks (a reader stays a reader).
+- It covers adding, changing, renaming, making folders, moving (write at both ends), removing and restoring from
+  the bin. A refused write throws `NOT_ALLOWED` before anything is written; `err.folder` is the folder the rule is
+  set on. `drive.canWrite(folder)` tells an app to grey its controls out; `drive.members(folder)` says per person
+  whether they write there and where that comes from (`role`, `minRole`, `override`).
+- A rule counts for writes made after it; older writes stand. A modified client that forces a forbidden write has
+  it ignored by every honest member.
+- In a [linked folder](sync.md#blocked-changes), a local change a rule forbids stays on the device and is listed.
+- Tags and relations on entries are not judged by folder rules. Deleting for good stays the author's.
+
+## History and restore
+
+[files.md](files.md#history-and-restore) says how a restore is a new write; who may do it:
+
+- anyone with write in a folder may restore a *file* there to an earlier version (an ordinary write);
+- reverting what others changed across a folder, or a folder as of a time (`drive.revertFolder`), is for the
+  owner and admins.
+
 ## Shown holdings
 
 By default other people see a file's entry but not which of your devices hold it.

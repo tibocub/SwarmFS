@@ -123,6 +123,16 @@ event is emitted; due files are tried again every 10 s.
 - Other people's devices that didn't give a file: asked again after 30 s, or when another connects.
 - A peer connecting retries due fetches at once.
 
+## Blocked changes
+
+If a [folder rule](sharing.md#folder-rules) forbids this person to write somewhere, a local change there is not
+uploaded: the file stays as it is on the device, `sfs.on('sync')` says `blocked` (`path`, and `folder`, where the rule
+is set) when it is first found, and `sfs.links()` lists it in the linked folder's `blocked: [{ path, folder }]`
+until it is gone or allowed. Nothing is dropped and the space is never overwritten. A new file or folder, an edit, a
+rename or move and a removal are all covered. A deletion a rule forbids leaves the entry held and the file simply
+missing here; a local edit of a file whose space version changed meanwhile goes to the trash instead of becoming a
+conflict copy that could not be uploaded. When a rule is lifted, the next pass uploads the change.
+
 ## Events
 
 `sfs.on('sync', (e) => {})`, one per action:
@@ -131,7 +141,7 @@ event is emitted; due files are tried again every 10 s.
 {
   action,   // local → space: 'added' | 'updated' | 'removed' | 'renamed' | 'moved'
             // space → local: 'fetched' | 'trashed' | 'conflict' (and 'renamed', 'moved')
-            // state: 'paused' | 'resumed' | 'low-space' | 'skipped' | 'error'
+            // state: 'paused' | 'resumed' | 'low-space' | 'skipped' | 'blocked' | 'error'
             // a file coming from peers: 'fetching' (a page's file: path is its name, no id or done), then
             // 'fetched' or 'error'; 'cancelled' for a drive.fetch aborted
   space,    // the space key
@@ -139,6 +149,7 @@ event is emitted; due files are tried again every 10 s.
   to,       // renamed, moved: the new path; conflict: the copy's path
   reason,   // paused: 'missing' | 'mass-delete' | 'removed' | 'in-bin'; skipped: 'name' | 'photo' (I2P only); error: the message
   count,    // paused for a mass delete: the files it would remove
+  folder,   // blocked: the folder whose rule forbids the change
   free, floor, // low-space: bytes
   id,       // fetching, fetched, cancelled, a fetch's error: the entry's id
   done,     // fetching: bytes verified so far

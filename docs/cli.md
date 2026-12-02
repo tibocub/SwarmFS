@@ -57,14 +57,17 @@ to 15 s for another device of the person to connect. While a shell holds the fol
 | `trash` / `trash empty` | what syncing replaced or removed / delete it for good (asks; only `yes` empties) |
 | `invite <space> [--uses N] [--days N]` | an invite code (one use by default) |
 | `accept <code>` | join a space |
+| `rule <space> <folder> [--min <role>] [--allow <member>] [--deny <member>] [--clear]` | who writes in a folder and below; without options: the rule there and the one that applies |
+| `history <space> <entry> [--author <member>] [--limit N]` | what changed, newest first (a folder: everything under it) |
+| `restore <space> <entry> [<version>]` | from the bin, or an earlier version's content as a new edit |
+| `keep <space> [days]` | how long owner and admin devices keep old versions' content |
 | `invites <space> [everyone\|chosen\|admins]` | show or change who may invite |
 | `revoke <space> <code>` | no one else gets in with it |
-| `members <space>` | name, role, online, key |
+| `members <space> [folder]` | name, role, online, key; with a folder: who writes there and why |
 | `role <space> <member> admin\|trusted\|editor` | change a role |
 | `remove <space> <member> [--ban] [--drop-all]` | take someone out (`--drop-all`: and what they added) |
 | `leave <space>` | leave it on this device (files stay) |
 | `bin <space>` / `bin empty <space>` | what was deleted there / delete for good what you may (asks) |
-| `restore <space> <id>` | put an entry back from the bin |
 | `show-holdings <space> on\|off` | let the others see what your devices hold there |
 | `quit` | end the shell |
 

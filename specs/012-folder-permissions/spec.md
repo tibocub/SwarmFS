@@ -72,4 +72,32 @@ comes later), UI (HyperBrowser), previews.
 
 ## Notes from the build
 
-(Filled in by the worker.)
+**State**: complete. `file` and `folder` are declared `scoped: { parent: 'parent' }` (hypergraph H27: a string parent, a
+non-record value such as `'bin'` ends the walk). FR-001's "new type version that only appends" was not possible (hypergraph
+refuses `scoped` on a type a space has); new spaces simply have it from the start, no migration (no users).
+
+**Built**: `lib/drive.js` (rule API, `_denied` / `_need` before every write path: add, addPhoto, mkdir, rename, move,
+remove, restore), `lib/history.js` (history, restore of a version, revertFolder, keepVersions), `lib/retention.js` (FR-008),
+`lib/sync.js` (blocked changes of linked folders), CLI, docs, `CHANGELOG.md`.
+
+**Decided beyond the spec**
+- A write is checked with `canWrite` *before* it is made (hypergraph's own gate would refuse it too, from inside a put),
+  so a refused write leaves nothing behind and the error can carry `folder`, the folder the rule is set on.
+- History: one list shape for entries and folders, `{ items, next }`. A "restore" in the list is content an earlier version
+  had, or out of the bin (derived, no new field). A version's `counts: false` (refused by the rules) is listed, not in force.
+- `restore(id)` keeps its meaning (bin); `restore(id, version, { folder, signal })` is the new form.
+- A deleted entry (erased for good, not binned) has no history left (hypergraph wipes its bytes): not restorable, not seen
+  by `revertFolder`. In a shared space `remove` bins, so only `emptyBin` and unshared spaces erase.
+- `revertFolder`: entries moved into the folder since `asOf` stay; those that did not exist go through `remove` (bin when
+  shared); a failed entry is reported, the rest go on; `own` counts the admin's own changes undone.
+- Linked folders: a blocked deletion leaves the entry held and the file missing locally (listed); a local edit that would
+  have become an unuploadable conflict copy goes to the trash instead.
+- **FR-008**: a record type `retention` (`days`, put by `decide`) for `keepVersions`, default 30. On owner and admin devices
+  each seed round (`_round`) pins old versions newer than that into `app-storage/kept/` (a personal `retained` record per
+  root), outside the caps, 1 GiB per space, oldest dropped first. It does **not** use the seed policy's wanted seeders, health or
+  `status()` totals, and no other device fetches for it: 011 treats `kept/` as the person's choice outside the caps, so a
+  separate sweep was simpler than a new kind of "wanted" in `lib/seed.js` / `lib/partial.js` (which are untouched).
+
+**Not verified / not covered**: a modified client forcing a forbidden write (hypergraph 037's tests cover the honest peer's
+rejection; no SwarmFS test forces it); big files held in
+part (011 phase 2) are not retained in part; `revertFolder` is not in the CLI; revert by author is out of scope as specced.

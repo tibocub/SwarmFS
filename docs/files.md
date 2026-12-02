@@ -103,6 +103,37 @@ itself or its subtree (`MOVE_INTO_SELF`). `remove` deletes the entry and its sub
 in a shared space it goes to the bin instead ([sharing.md](sharing.md#the-bin)). Linked folders on
 other devices follow these changes ([sync.md](sync.md#remote-pass)).
 
+## History and restore
+
+Every version of an entry stays in the space's logs: who, when, and what it changed. `drive.history(entry)`
+lists them newest first (`version` 1 is the oldest), saying per version what it did: `added`, `edited`, `renamed`,
+`moved`, `binned` or `restored` (content an earlier version had, or out of the bin). For a folder, the changes of
+everything under it in one list, paged (`limit`, `after`), filtered by `author`. A space that hides its history has
+none (`NOT_ALLOWED`); an entry deleted for good has none either, and a binned one keeps its.
+
+A **restore is a new write**, never a rewind: history only grows, a restore shows as `restored` and can itself be
+undone.
+
+- `drive.restore(id, version)` writes that version's content back as the newest one (a new edit, with `base`
+  naming the version it replaced). Name and place stay. It needs write there. The bytes must be reachable: held here,
+  inline, or fetched first from an online holder, as `fetch` does (`signal` cancels); no holder: `CONTENT_UNAVAILABLE`,
+  nothing written. Old content survives only while some device keeps it.
+- `drive.revertFolder(folder, asOf)` (owner, admins): every entry under `folder` as it stood at `asOf`: content, name,
+  parent. Entries binned since come back, entries that did not exist yet go to the bin (deleted in a space nobody else
+  joined). One report: `restored` (what changed), `failed` (e.g. `CONTENT_UNAVAILABLE`), `skipped` (already so). Run
+  again, everything is skipped. A change after `asOf` by anyone is undone, the admin's own included (`own` counts
+  them, `note` says so). Entries moved *into* the folder since stay where they are.
+
+### Keeping old versions
+
+`drive.setKeepVersions(days)` (owner, admins; default 30; stored in the space) makes the devices of owner and admins
+keep the content of versions newer than that in `app-storage/kept/`, a pin like `seed.pin`'s: never evicted, outside the
+device and space caps, and served to others like any held file. At most 1 GiB of old versions per space; beyond it
+the oldest go first. This is separate from the seed policy ([011](../specs/011-seed-policy/spec.md)): it does not
+count in `wanted` seeders, `health` or `status()`'s `pinned` total, and other devices do not fetch it. Others' devices
+keep whatever they happen to hold. Each round of the policy checks, so a version whose only holder was offline is
+taken when it is back.
+
 ## Seed policy
 
 A device can serve only so much, so what it holds for the network is chosen: the rarest and the most important

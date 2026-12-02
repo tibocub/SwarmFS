@@ -95,13 +95,24 @@ Events: `sfs.on('sync', e)` (shape in [sync.md](sync.md#events)), `sfs.on('space
 | `drive.invite({ role, uses, expires })` | code | `role`: `'editor'` (default) or `'reader'`; `uses` 1; `expires` ms timestamp, 0 never; `NOT_ALLOWED`, `NOT_SUPPORTED` |
 | `drive.revokeInvite(code)` | | |
 | `drive.invites()` / `drive.setInvites(setting)` | setting | `'everyone'`, `'chosen'`, `'admins'` |
-| `drive.members()` | `[{ identity, name, role, you, removed, banned, online }]` | |
+| `drive.members(folder?)` | `[{ identity, name, role, you, removed, banned, online }]` | with a folder, each also has `write: { allowed, from: 'role' \| 'minRole' \| 'override', folder }` |
 | `drive.setRole(identity, role)` | | `'admin'`, `'trusted'`, `'editor'`, `'reader'` |
 | `drive.removeMember(identity, { ban, dropAll })` | | `dropAll` also drops what they added |
 | `drive.bin()` | `[entry & { from, binned, by: { identity, name } }]` | latest first |
-| `drive.restore(id)` | entry | back to `from`, or the top if gone |
+| `drive.restore(id, version?, { folder, signal }?)` | entry | no `version`: from the bin, back to `from` (or `folder`, or the top if gone). With a `version` from `history`: that content as a new edit; `CONTENT_UNAVAILABLE`, `NOT_ALLOWED`, `NOT_FOUND`, `CANCELLED` |
 | `drive.emptyBin()` | `{ removed, kept }` | `kept`: what this person may not delete |
 | `drive.showHoldings(on)` | | default off |
+
+## Folder rules, history, restore ([sharing.md](sharing.md#folder-rules), [files.md](files.md#history-and-restore))
+
+| Call | Returns | Notes |
+|---|---|---|
+| `drive.folderRule(folder?)` | `{ rule, effective }` | the rule set on the folder, and the one that applies (`effective.folder`: where it is set); `rule`, `effective`: `{ minRole, members: [{ identity, write }] }` or null |
+| `drive.setFolderRule(folder, { minRole?, members? })` | | owner and admins (`NOT_ALLOWED`); `{}` removes the rule; `drive.top` for the whole space |
+| `drive.canWrite(folder?)` | boolean | for this person; also for an entry's id |
+| `drive.history(entry, { author, limit, after })` | `{ items: Change[], next }` | newest first; a folder: everything under it; `Change`: `{ id, kind, name, version, by, time, size, hash, changes, counts }` |
+| `drive.revertFolder(folder, asOf, { signal })` | `{ restored, failed, skipped, own, note }` | owner and admins; see [files.md](files.md#history-and-restore) |
+| `drive.keepVersions()` / `setKeepVersions(days)` | days | how long owner and admin devices keep old versions' content (30); setting: owner and admins |
 
 ## Sites ([sites.md](sites.md))
 
@@ -132,8 +143,10 @@ An upload: `{ id, name, size, hash, author }`.
 ## Errors
 
 `SwarmFSError` has a `code`: `NOT_FOUND`, `EXISTS`, `NOT_AVAILABLE`, `MOVE_INTO_SELF`,
-`INVALID_NAME`, `INVALID_PARAMS`, `INVALID_TYPE`, `NOT_SUPPORTED`, `IMPORT_INVALID`. Hypergraph's
-errors pass through unchanged: `NOT_ALLOWED` (with its reason), `RULE_REJECTED`,
+`INVALID_NAME`, `INVALID_PARAMS`, `INVALID_TYPE`, `NOT_SUPPORTED`, `IMPORT_INVALID`, `CONTENT_UNAVAILABLE` (a
+restore whose bytes no online device holds). Hypergraph's errors pass through unchanged: `NOT_ALLOWED` (with its
+reason; when a folder rule forbids the write, the error's `folder` is the folder the rule is set on, so an app can say
+"only admins write in /Policies"), `RULE_REJECTED`,
 `INCOMPATIBLE_TYPES`, `INVITE_EXPIRED`, `INVITE_USED_UP`, `INVITE_REVOKED`, `INVITE_INVALID`.
 A wrong `invites` setting or invite `role` throws a plain `TypeError`.
 
