@@ -59,3 +59,26 @@ test('a space marking everything critical cannot pass its cap', { timeout: 12000
   const used = fetched(phone).reduce((n, f) => n + fs.statSync(path.join(phone.appStorage, 'rare', f)).size, 0)
   t.ok(used <= 70 * KB, 'held ' + used + ' bytes of 71680')
 })
+
+test('rare: a space that wants one seeder leaves files the PC alone holds', { timeout: 120000 }, async (t) => {
+  const { phone, pd, byName } = await filesOnPC(t, files, { minFree: 0 })
+  await phone.seed.setCap(null, 10000 * KB)
+  await phone.seed.setWanted(pd.key, 1)
+  await phone.seed.setMode(pd.key, 'rare')
+  t.ok(await eventually(() => phone.seed.seedersOf(pd.key, byName['a.bin'].id) === 1, 40000), 'the PC is seen holding')
+  await sleep(3000)
+  t.alike(fetched(phone), [], 'one seeder is enough: nothing fetched')
+  await phone.seed.setWanted(pd.key, 2)
+  t.ok(await eventually(() => fetched(phone).length === 4, 30000), 'two wanted: all four are rare now')
+})
+
+test('rare fetches several files at once and still stops at the cap', { timeout: 120000 }, async (t) => {
+  const many = {}
+  for (let i = 0; i < 8; i++) many[`f${i}.bin`] = bytes(30 * KB, 10 + i)
+  const { phone, pd } = await filesOnPC(t, many, { minFree: 0 })
+  await phone.seed.setCap(pd.key, 130 * KB) // four files
+  await phone.seed.setMode(pd.key, 'rare')
+  t.ok(await eventually(() => fetched(phone).length >= 4, 40000))
+  await sleep(3000)
+  t.is(fetched(phone).length, 4, 'in-flight files counted: not five or six')
+})
