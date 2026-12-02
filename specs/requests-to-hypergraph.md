@@ -246,3 +246,14 @@ these and doesn't edit hypergraph; the lead conversation decides.
   that isn't one passes on its key library's `Error('Invalid mnemonic')`, so an app (HyperBrowser's restore)
   can only match the message. Wanted: a `HypergraphError` with a code (say `INVALID_PHRASE`). The folder is
   left with no identity (opening it again makes a new one). Repro: SwarmFS `test/devices.test.js`. Not blocking.
+
+## Found while building spec 012 "folder permissions" (2026-12-02)
+
+- **H27 — Folder rules on SwarmFS's `file` and `folder` types.** Hypergraph 037's `scoped: { parent }` needs a
+  *link* field for the parent, and refuses `scoped` added to a type a space already has (`INCOMPATIBLE_TYPES`,
+  "scoped changed"; retyping `parent` string → link is refused too; checked with `Types#conflict`). SwarmFS's
+  `parent` is a string: a folder's id, the space key (the top) or `'bin'`. Wanted: `scoped.parent` may name a
+  `string` field holding a record id or the space key; any other value (`'bin'`) ends the walk as "no rule
+  above"; a move to or from such a value needs write only at the other end. SwarmFS declares `scoped` from the
+  start for new spaces (no migration; the conflict check stays as it is).
+  **Being handled** by hypergraph's `hg-scoped-perms`; SwarmFS spec 012 waits only for the type declaration.

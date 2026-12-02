@@ -38,13 +38,17 @@ const USAGE = `usage: swarmfs [command] [--dir <folder>] [--name <device name>] 
   accept <code>              join a space with a code
   invites <space> [everyone|chosen|admins]  who may invite; with a setting: change it
   revoke <space> <code>      no one else gets in with it
-  members <space>            name, role, online, key
+  members <space> [folder]   name, role, online, key; with a folder: who writes there and why
   role <space> <member> admin|trusted|editor
   remove <space> <member> [--ban] [--drop-all]  take someone out (--drop-all: and what they added)
   leave <space>              leave it on this device (files stay)
   bin <space>                what was deleted there: id, kind, name, by, when
   bin empty <space>          delete for good what you may (asks first)
-  restore <space> <id>       put an entry back from the bin
+  restore <space> <id> [<version>]  put an entry back from the bin; with a version (history): that content, as a new edit
+  history <space> <entry> [--author <member>] [--limit N]  what changed, newest first (a folder: all under it)
+  rule <space> <folder> [--min <role>] [--allow <member>] [--deny <member>] [--clear]  who writes in a folder
+                             and below; without options: the rule there and the one that applies
+  keep <space> [days]        how long owner and admin devices keep old versions' content; with days: change it
   show-holdings <space> on|off  let the others see what your devices hold there (default off)
   devices                    this person's devices
   pair                       print a code for a new device (one-shot: ends once it joined);
@@ -115,10 +119,12 @@ const commands = {
     console.log('revoked')
   },
 
-  members: async (sfs, space) => {
-    for (const m of await (await drive(sfs, space)).members()) {
+  members: async (sfs, space, folder) => {
+    const d = await drive(sfs, space)
+    for (const m of await d.members(await entry(d, folder))) {
       const state = m.banned ? 'banned' : m.removed ? 'removed' : m.online ? 'online' : 'offline'
-      console.log(`${m.name || '(no name)'}\t${m.role || '-'}\t${state}\t${m.identity.slice(0, 8)}${m.you ? '\t(you)' : ''}`)
+      const write = m.write ? `\t${m.write.allowed ? 'writes' : 'read only'} (${m.write.from})` : ''
+      console.log(`${m.name || '(no name)'}\t${m.role || '-'}\t${state}\t${m.identity.slice(0, 8)}${write}${m.you ? '\t(you)' : ''}`)
     }
   },
 
@@ -156,7 +162,41 @@ const commands = {
     console.log(`deleted ${removed} entries${kept ? `, kept ${kept} (other people's)` : ''}`)
   },
 
-  restore: async (sfs, space, id) => console.log(line(await (await drive(sfs, space)).restore(id))),
+  restore: async (sfs, space, id, version) => {
+    const d = await drive(sfs, space)
+    console.log(line(await d.restore(/** @type {string} */ (await entry(d, id)), version === undefined ? undefined : Number(version))))
+  },
+
+  history: async (sfs, space, typed, ...words) => {
+    const d = await drive(sfs, space)
+    const who = flag(words, '--author')
+    const limit = Number(flag(words, '--limit') || 100)
+    const { items } = await d.history(/** @type {string} */ (await entry(d, typed)), { limit, author: who ? (await member(d, who)).identity : undefined })
+    for (const c of items) console.log(`${new Date(c.time).toISOString()}\t${c.by.name || c.by.identity?.slice(0, 8) || '-'}\t${c.changes.join(',')}\t${c.name}\tv${c.version}\t${c.id}`)
+  },
+
+  rule: async (sfs, space, typed, ...words) => {
+    const d = await drive(sfs, space)
+    const folder = /** @type {string} */ (await entry(d, typed))
+    const min = flag(words, '--min')
+    const members = []
+    for (const [option, write] of /** @type {const} */ ([['--allow', true], ['--deny', false]])) {
+      for (let who; (who = flag(words, option));) members.push({ identity: (await member(d, who)).identity, write })
+    }
+    if (words.includes('--clear')) await d.setFolderRule(folder, {})
+    else if (min || members.length) await d.setFolderRule(folder, { minRole: min, members })
+    const { rule, effective } = await d.folderRule(folder)
+    /** @param {{ minRole?: string | null, members?: Array<{ identity: string, write: boolean }> }} r */
+    const show = (r) => `${r.minRole ? `${r.minRole} and above` : 'roles'}${(r.members || []).map((m) => `, ${m.write ? '+' : '-'}${m.identity.slice(0, 8)}`).join('')}`
+    console.log(`rule: ${rule ? show(rule) : '(none)'}`)
+    console.log(`applies: ${effective ? `${show(effective)} (set on ${await d.pathOf(effective.folder)})` : "the space's roles"}`)
+  },
+
+  keep: async (sfs, space, days) => {
+    const d = await drive(sfs, space)
+    if (days !== undefined) await d.setKeepVersions(Number(days))
+    console.log(`keep versions: ${await d.keepVersions()} days`)
+  },
 
   'show-holdings': async (sfs, space, on) => {
     if (on !== 'on' && on !== 'off') throw Object.assign(new Error('show-holdings <space> on|off'), { code: 'USAGE' })
@@ -202,7 +242,7 @@ const commands = {
 
   links: async (sfs) => {
     const names = new Map(sfs.spaces().map((s) => [s.key, s.name]))
-    for (const l of await sfs.links()) console.log(`${l.path}\t${names.get(l.space) || l.space}${l.paused ? `\tpaused (${l.paused})` : ''}`)
+    for (const l of await sfs.links()) console.log(`${l.path}\t${names.get(l.space) || l.space}${l.paused ? `\tpaused (${l.paused})` : ''}${l.blocked.length ? `\t${l.blocked.length} blocked by folder rules` : ''}`)
   },
 
   confirm: async (sfs, local) => {
@@ -502,6 +542,7 @@ function syncLine (e, sfs) {
   if (e.action === 'paused' && e.reason === 'in-bin') return `${word} ${e.path} (in the bin)`
   if (e.action === 'paused') return `${word} ${e.path}: ${e.count} files deleted at once; "confirm ${e.path}" removes them everywhere, or restore them`
   if (e.action === 'low-space') return `${word} ${e.path}: ${gb(/** @type {number} */ (e.free))} free, floor ${gb(/** @type {number} */ (e.floor))}; fetching stopped` // low-space: both set
+  if (e.action === 'blocked') return `${word} ${e.path} (a folder rule on ${spaceName(sfs, /** @type {string} */ (e.space))}: ${e.folder === e.space ? 'the space' : e.folder} limits writing there; it stays on this device)`
   if (e.action === 'skipped') return `${word} ${e.path} (name not valid on this disk)`
   if (e.action === 'error') return `${word} ${e.path || ''}: ${e.reason}`
   return e.to ? `${word} ${e.path} -> ${e.to}` : `${word} ${e.path}`

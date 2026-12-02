@@ -14,6 +14,7 @@ is `null`).
 | `profile` | `name` | | each member, one per member |
 | `has` | `root` | `root` | each device of a person showing holdings |
 | `upload` | `name`, `content`, `data` | | members who may post; edits by the author only |
+| `retention` | `days` | | the owner and admins (`permission: 'decide'`); the latest counts: `keepVersions` |
 | `site` | `pages` (a space), `app` | | the owner and admins (`permission: 'decide'`) |
 
 - `parent`: a folder's id, the space key (the top), or `'bin'`.
@@ -40,6 +41,7 @@ A site's own types sit beside these, in the site's space only.
 | `swarmfs/bin-v1` | an entry in the bin has a `from` |
 | `swarmfs/profile-v1` | a name is 1–64 characters, no control characters |
 | `swarmfs/upload-v1` | an upload has a valid name and a swarmwire ref |
+| `swarmfs/retention-v1` | `days` is at most 3650 |
 | `swarmfs/inline-v1` | inline bytes are exactly the content: the right size, at most 60 KiB, the right BLAKE3 root |
 
 A rule's id is permanent; a stricter or looser rule gets a new id.
@@ -51,6 +53,7 @@ A rule's id is permanent; a stricter or looser rule gets a new id.
 | `held` | `root`, `path`, `size`, `mtime`, `space`, `entry` | `root` | this device has `root` at `path`, as hashed (`size`, `mtime`), for entry `entry` of `space`. A folder inside a linked folder has one too, with `root: ''`. |
 | `added` | `path`, `space`, `folder` | | a linked folder of this device |
 | `kept` | `space` | `space` | a site this device keeps whole (installed) |
+| `retained` | `space`, `root`, `size` | `space`, `root` | the content of an old version this device pins in `app-storage/kept/` for a space (owner and admin devices, `keepVersions`) |
 
 Each device reads and writes only its own (`fromDevice`), so these reads never wait on another device.
 

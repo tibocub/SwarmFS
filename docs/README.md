@@ -7,7 +7,7 @@ Start with the [README](../README.md) for the big picture. These pages say how t
 | [api.md](api.md) | Every call, option, event and error code of the library, on one page |
 | [files.md](files.md) | Spaces and entries, adding in place, `held` records, fetching, rescans, who serves whom |
 | [sync.md](sync.md) | Linked folders: the local and remote passes, moves, conflict copies, the trash, pauses, the mass-delete guard, ignore rules, the free-space floor, `sync` events |
-| [sharing.md](sharing.md) | People in a space: names, roles, invites and who may send them, the bin, removal and bans, shown holdings |
+| [sharing.md](sharing.md) | People in a space: names, roles, invites and who may send them, the bin, removal and bans, folder rules, history and restore, shown holdings |
 | [sites.md](sites.md) | Sites: pages and uploads, readers and public sites, app storage, small files inline, installed sites, a site's own types, app instances, private sites, packs |
 | [data-model.md](data-model.md) | Every record type, field and rule, and what SwarmFS writes on disk |
 | [cli.md](cli.md) | The `swarmfs` shell and one-shot commands |
