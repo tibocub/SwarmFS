@@ -256,4 +256,4 @@ these and doesn't edit hypergraph; the lead conversation decides.
   `string` field holding a record id or the space key; any other value (`'bin'`) ends the walk as "no rule
   above"; a move to or from such a value needs write only at the other end. SwarmFS declares `scoped` from the
   start for new spaces (no migration; the conflict check stays as it is).
-  **Being handled** by hypergraph's `hg-scoped-perms`; SwarmFS spec 012 waits only for the type declaration.
+  **Done 2026-12-02** (hypergraph master f6526f8): `file` and `folder` are declared `scoped: { parent: 'parent' }` (spec 012).

@@ -72,11 +72,9 @@ comes later), UI (HyperBrowser), previews.
 
 ## Notes from the build
 
-**State**: everything but the type declaration is built. `file` and `folder` are not yet declared scoped: hypergraph
-refuses `scoped` on a type a space has, and wants a *link* parent (request H27, being handled; new spaces declare it
-from the start, no migration). Until then `folderRule`, `setFolderRule`, `canWrite`, `members(folder)` and the checks work
-for what hypergraph can judge without it (a write into a folder with a rule); `test/folder-rules.test.js` is written
-for the rest and fails on rename, move and remove of entries inside a ruled folder until the declaration is added.
+**State**: complete. `file` and `folder` are declared `scoped: { parent: 'parent' }` (hypergraph H27: a string parent, a
+non-record value such as `'bin'` ends the walk). FR-001's "new type version that only appends" was not possible (hypergraph
+refuses `scoped` on a type a space has); new spaces simply have it from the start, no migration (no users).
 
 **Built**: `lib/drive.js` (rule API, `_denied` / `_need` before every write path: add, addPhoto, mkdir, rename, move,
 remove, restore), `lib/history.js` (history, restore of a version, revertFolder, keepVersions), `lib/retention.js` (FR-008),
@@ -101,5 +99,5 @@ remove, restore), `lib/history.js` (history, restore of a version, revertFolder,
   separate sweep was simpler than a new kind of "wanted" in `lib/seed.js` / `lib/partial.js` (which are untouched).
 
 **Not verified / not covered**: a modified client forcing a forbidden write (hypergraph 037's tests cover the honest peer's
-rejection; no SwarmFS test forces it); the rule gate on rename/move/remove until the declaration lands; big files held in
+rejection; no SwarmFS test forces it); big files held in
 part (011 phase 2) are not retained in part; `revertFolder` is not in the CLI; revert by author is out of scope as specced.

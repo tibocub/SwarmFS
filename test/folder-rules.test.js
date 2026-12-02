@@ -104,6 +104,8 @@ test('an editor restores a version of their own file; nobody else\'s folder is t
   const file = path.join(disk, 'own.txt')
   writeTree(disk, { 'own.txt': 'v1' })
   const e = await bd.add(file, { parent: open.id })
+  await eventually(() => drive.get(e.id).catch(() => null), 30000)
+  await drive.fetch(e.id, path.join(tmpDir(t, 'alice-out'), 'own.txt')) // the first version is held by Alice once Bob edits
   await sleep(20)
   fs.writeFileSync(file, 'v2')
   await bd.sfs.rescan()
