@@ -29,3 +29,16 @@ test('off by default: Bob sees only "not here" and still fetches; on: "Alice, on
   await drive.showHoldings(false)
   t.ok(await eventually(async () => !(await bd.get(film.id)).holders.some((h) => h.name === 'Alice'), 20000), 'off again: gone')
 })
+
+test('add with a name: the entry has that name, the file on disk keeps its own and is served in place', async (t) => {
+  const alice = await person(t, 'alice')
+  const drive = await alice.createSpace('Named')
+  const disk = writeTree(tmpDir(t, 'disk'), { 'film.mp4': 'film' })
+  const file = path.join(disk, 'film.mp4')
+  const entry = await drive.add(file, { name: 'film 2.mp4' })
+  t.is(entry.name, 'film 2.mp4')
+  t.is((await drive.get(entry.id)).holders.find((h) => h.path)?.path, file, 'held where it lies')
+  t.alike(fs.readdirSync(disk), ['film.mp4'], 'nothing written beside it')
+  await t.exception(drive.add(file, { name: 'a/b' }), /not a valid name/)
+  await t.exception(drive.add(disk, { name: 'x' }), /name is for a file/)
+})
