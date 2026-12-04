@@ -58,7 +58,7 @@ phrase, removing a device...); `sfs.device` (*sync*) is this device's key.
 | `sfs.spaces()` *sync* | `[{ key, name }]` | |
 | `sfs.space(key)` *sync* | `Drive` | `NOT_FOUND` |
 | `drive.key`, `drive.name`, `drive.top` *sync* | | `top`: the top folder's id, the space key |
-| `drive.add(localPath, { parent })` | entry | in place; a folder becomes linked; `NOT_FOUND`, `EXISTS` |
+| `drive.add(localPath, { parent, name })` | entry | in place; a folder becomes linked; `name`: a file's name in the space when not its own (the disk file keeps its name); `NOT_FOUND`, `EXISTS`, `INVALID_NAME`, `INVALID_PARAMS` |
 | `drive.list(folder, { limit, after, timeout })` | `{ items, complete }` | folders first, then files, by name; `limit` 100 |
 | `drive.get(id)` | entry | `NOT_FOUND` |
 | `drive.fetch(id, localFile, { signal })` | `{ path, bytes }` | `EXISTS`, `NOT_AVAILABLE`, `NOT_FOUND`, `CANCELLED` (abort `signal`: `.part` removed); `bytes` 0 when already held; progress: `sfs.on('sync')` `fetching` `{ id, path, done, size }` |
