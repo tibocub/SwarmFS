@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **`drive.add(path, { signal })`:** stops the hashing even in the middle of a big file (`CANCELLED`, looked at between batches of 64 MiB); nothing is
+  added for the file being hashed. Needs swarmwire's `hashFile(path, { signal })`.
+
 - **`drive.fetch(..., { onstart })`:** called once when a transfer starts with `{ size, read(offset, length, { signal }) }`: verified
   bytes of a range while the fetch goes on (its groups first, then the file in order from there), for playing a file as it
   arrives. Needs swarmwire's `download.read`.
