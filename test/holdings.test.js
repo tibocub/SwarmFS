@@ -1,7 +1,7 @@
 import test from 'brittle'
 import fs from 'fs'
 import path from 'path'
-import { person, invited, eventually, writeTree, tmpDir } from './helpers.js'
+import { person, invited, eventually, writeTree, tmpDir, codeOf } from './helpers.js'
 
 test('off by default: Bob sees only "not here" and still fetches; on: "Alice, online"; off again: gone', { timeout: 120000 }, async (t) => {
   const alice = await person(t, 'alice')
@@ -41,4 +41,22 @@ test('add with a name: the entry has that name, the file on disk keeps its own a
   t.alike(fs.readdirSync(disk), ['film.mp4'], 'nothing written beside it')
   await t.exception(drive.add(file, { name: 'a/b' }), /not a valid name/)
   await t.exception(drive.add(disk, { name: 'x' }), /name is for a file/)
+})
+
+test('add with a signal: stopped before it starts, or in the middle of a big file, nothing is added', async (t) => {
+  const alice = await person(t, 'alice')
+  const drive = await alice.createSpace('Cancelled')
+  const disk = writeTree(tmpDir(t, 'disk'), { 'small.txt': 'small' })
+  t.is(await codeOf(drive.add(path.join(disk, 'small.txt'), { signal: { aborted: true } })), 'CANCELLED', 'already stopped')
+
+  const big = path.join(disk, 'big.bin')
+  const fd = fs.openSync(big, 'w')
+  const chunk = Buffer.alloc(1024 * 1024, 5)
+  for (let i = 0; i < 100; i++) fs.writeSync(fd, chunk) // two batches of 64 MiB
+  fs.closeSync(fd)
+  let looks = 0
+  const later = { get aborted () { return ++looks > 3 } }
+  t.is(await codeOf(drive.add(big, { signal: later })), 'CANCELLED', 'in the middle of the file')
+  t.alike((await drive.list(drive.top)).items.map((e) => e.name), [], 'no entry for what was not hashed')
+  t.is((await drive.add(big, { signal: { aborted: false } })).name, 'big.bin', 'and the same file adds when it is not stopped')
 })
