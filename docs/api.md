@@ -82,6 +82,8 @@ modified time (null for a folder); `by`: `{ identity, name } | null`, who last c
 | `sfs.confirm(localPath)` | | applies a mass delete; `NOT_FOUND` if not so paused |
 | `sfs.sync()` | | runs until `close()`; resolves after the first pass; calling again returns the same promise |
 | `sfs.rescan()` | | follows the disk once |
+| `sfs.star(space, id, on = true)` | | stars or unstars an entry: the person's own mark (personal space, so on every device of theirs), never seen by the space's other members; `NOT_FOUND` |
+| `sfs.starred()` | `{ space, entry, starred }[]` | the starred entries, newest mark first; entries whose space is gone from here or that were removed are left out |
 | `sfs.prepareFetch(roots)` | | lists the roots of files about to be fetched in the crash journal, in one flush (see [files.md](files.md#fetches-and-a-crash)); only roots not held here |
 | `sfs.recovered` | `{ path, space, entry }[]` | the fetched files a crash left damaged, put aside as `<name>.damaged` when this instance opened |
 | `sfs.trash()` | `[{ folder, path, size, trashed }]` | |
