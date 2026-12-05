@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **`drive.replace(id, localPath, { base })`:** an entry takes the content of a local file, as an editor saving it does, with a check
+  that nobody edited the entry since the version the editor started from (`CONFLICT`, nothing changed).
 - **`drive.add(path, { signal })`:** stops the hashing even in the middle of a big file (`CANCELLED`, looked at between batches of 64 MiB); nothing is
   added for the file being hashed. Needs swarmwire's `hashFile(path, { signal })`.
 

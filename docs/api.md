@@ -81,6 +81,7 @@ modified time (null for a folder); `by`: `{ identity, name } | null`, who last c
 | `sfs.links()` | `[{ path, space, folder, mode, paused }]` | `paused`: null, `'missing'`, `'mass-delete'`, `'removed'`, `'in-bin'` |
 | `sfs.confirm(localPath)` | | applies a mass delete; `NOT_FOUND` if not so paused |
 | `sfs.sync()` | | runs until `close()`; resolves after the first pass; calling again returns the same promise |
+| `drive.replace(id, localPath, { base })` | entry | gives a file's entry the content of a local file (an edit; the history keeps the old); `base`: the hash the editor started from, another edit since is `CONFLICT` and nothing changes; this device then holds the entry at `localPath`; `NOT_FOUND`, `NOT_ALLOWED` |
 | `sfs.rescan()` | | follows the disk once |
 | `sfs.star(space, id, on = true)` | | stars or unstars an entry: the person's own mark (personal space, so on every device of theirs), never seen by the space's other members; `NOT_FOUND` |
 | `sfs.starred()` | `{ space, entry, starred }[]` | the starred entries, newest mark first; entries whose space is gone from here or that were removed are left out |
