@@ -14,7 +14,7 @@ test('an entry carries the content mtime and who last changed it', async (t) => 
   const sfs = await device(t)
   await sfs.setName('Ann')
   const disk = writeTree(tmpDir(t, 'disk'), { 'a.txt': 'aaa', 'dir/b.txt': 'bbb' })
-  const when = new Date('2020-05-06T07:08:09.123Z')
+  const when = new Date('2020-05-06T07:08:09.500Z') // half a second is exact as a double: .123 reaches the disk as 122.9999 ms on a file system with nanoseconds
   fs.utimesSync(path.join(disk, 'a.txt'), when, when)
   const drive = await sfs.createSpace('mine')
   const a = await drive.add(path.join(disk, 'a.txt'))
