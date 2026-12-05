@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Stars:** `sfs.star(space, id, on)` and `sfs.starred()`: a mark of the person's on an entry, kept in the personal space so
+  every device of theirs shows it, never seen by the space's other members.
+
 - **Fetches are no longer flushed to disk file by file** (100 ms each on a hard disk). Each fetch lists its root in a
   journal (`<instance>/unflushed`, one flush for the fetches that finish together; `sfs.prepareFetch(roots)` lists many in
   one), and when an instance opens it hashes again the held files under those roots before anything rescans: a file a
