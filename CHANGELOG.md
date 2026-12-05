@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`drive.fetch(..., { onstart })`:** called once when a transfer starts with `{ size, read(offset, length, { signal }) }`: verified
+  bytes of a range while the fetch goes on (its groups first, then the file in order from there), for playing a file as it
+  arrives. Needs swarmwire's `download.read`.
+
 - **Stars:** `sfs.star(space, id, on)` and `sfs.starred()`: a mark of the person's on an entry, kept in the personal space so
   every device of theirs shows it, never seen by the space's other members.
 
