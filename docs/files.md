@@ -76,6 +76,17 @@ emitted and the call fails with `CANCELLED`. Cancelling never touches a file alr
 Before starting, it needs an online holder among this person's devices, or any connected device of
 another person (their holdings may be private, so they are asked). Then a `held` record is written.
 
+### Fetches and a crash
+
+A fetched file is renamed into place without being flushed to disk (a flush costs about 100 ms on a hard disk, which is
+most of the time of many small files). A power cut shortly after could leave a file of the right size and time with wrong
+bytes, and a rescan trusts a held file by its size and time. So each fetch first lists its root in a journal,
+`<instance>/unflushed` (flushed, once for the fetches finishing together; `sfs.prepareFetch(roots)` lists many at once).
+When an instance opens, before anything rescans, the held files under the journaled roots are hashed again: one that no
+longer has its root, and whose time is not later than the one it was held with (a later one is the person's edit), is put
+aside as `<name>.damaged` and no longer held, so its entry is fetched again when asked. `sfs.recovered` lists them. The
+journal starts over after that check.
+
 ## Who serves whom
 
 Bytes move only over the member connections of spaces (`lib/transfer.js`): nothing is announced or
