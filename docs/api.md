@@ -82,6 +82,8 @@ modified time (null for a folder); `by`: `{ identity, name } | null`, who last c
 | `sfs.confirm(localPath)` | | applies a mass delete; `NOT_FOUND` if not so paused |
 | `sfs.sync()` | | runs until `close()`; resolves after the first pass; calling again returns the same promise |
 | `sfs.rescan()` | | follows the disk once |
+| `sfs.prepareFetch(roots)` | | lists the roots of files about to be fetched in the crash journal, in one flush (see [files.md](files.md#fetches-and-a-crash)); only roots not held here |
+| `sfs.recovered` | `{ path, space, entry }[]` | the fetched files a crash left damaged, put aside as `<name>.damaged` when this instance opened |
 | `sfs.trash()` | `[{ folder, path, size, trashed }]` | |
 | `sfs.emptyTrash()` | `{ files, bytes }` | the only call that deletes a person's bytes |
 

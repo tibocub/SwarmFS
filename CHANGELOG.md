@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Fetches are no longer flushed to disk file by file** (100 ms each on a hard disk). Each fetch lists its root in a
+  journal (`<instance>/unflushed`, one flush for the fetches that finish together; `sfs.prepareFetch(roots)` lists many in
+  one), and when an instance opens it hashes again the held files under those roots before anything rescans: a file a
+  crash left damaged is put aside as `<name>.damaged` and no longer held, so its entry is fetched again; a file changed
+  since is the person's edit, left alone. `sfs.recovered` says what was put aside. 60 small files from another device
+  to a hard disk: 2.3 s flushing each, 0.7 s now.
+
 - Folder permissions (spec 012): `drive.setFolderRule`, `folderRule`, `canWrite` and `members(folder)`; every write path
   checks first and fails with `NOT_ALLOWED` naming the folder the rule is set on; a linked folder's local change a rule
   forbids stays on the device and is listed (`blocked` event, `sfs.links()[].blocked`). Needs hypergraph's folder rules
