@@ -65,9 +65,9 @@ test('unknown space and entry are NOT_FOUND', async (t) => {
 
 test('a file written while it is hashed: root, size and mtime all come from its final bytes', async (t) => {
   const file = path.join(tmpDir(t, 'disk'), 'growing.bin')
-  fs.writeFileSync(file, bytes(8 * 1024 * 1024))
+  fs.writeFileSync(file, bytes(160 * 1024 * 1024)) // big enough that the native hasher is still at it when the append comes
   const hashing = hash(file)
-  await new Promise((resolve) => setTimeout(resolve, 5))
+  await new Promise((resolve) => setTimeout(resolve, 10))
   fs.appendFileSync(file, 'more')
   const got = await hashing
   const st = fs.statSync(file)
