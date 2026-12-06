@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A view and a fetch of one file at once no longer end each other:** a second download of a root ended the one going, so a fetch failed with "not fetched" (an `error` event, the Files app's notification) and a view's reads with "download stopped". `stream` now reads from the fetch going, and a view whose part a fetch replaced reads from the fetch. A fetch with no progress says `NOT_AVAILABLE` "could not fetch", not "not fetched".
+
 - **`drive.replace` publishes the holdings** (`has` records) at once when they are shown: the others saw the new content as held by nobody ("unavailable") until a later pass.
 
 - **`drive.stream(id)`:** a reader `{ size, read(offset, length, { signal }) }` of a file this device does not hold, for looking at it (a player): only the ranges read, and 2 MiB after them, are fetched, into a partial that is served to others and evicted by the seed like any other. No file is made and nothing else is downloaded. Null when the file is held or small enough to be in its record.
