@@ -27,3 +27,18 @@ test('fetch with onstart: bytes of any range while the transfer goes on, and aft
   t.is(called, 0)
   t.ok(phone && pc)
 })
+
+test('stream: only what is read is fetched and nothing is kept as a file; a held file has nothing to stream', async (t) => {
+  const content = bytes(40_000_000, 9)
+  const { drive, pd, byName, out } = await filesOnPC(t, { 'big.bin': content }, { fetchTimeout: 8000 })
+  const reader = await pd.stream(byName['big.bin'].id)
+  t.is(reader.size, 40_000_000)
+  t.alike(Buffer.from(await reader.read(20_000_000, 20000)), content.subarray(20_000_000, 20_020_000), 'a read from the middle')
+  t.alike(Buffer.from(await reader.read(0, 1000)), content.subarray(0, 1000), 'the start')
+  const part = pd.sfs.seed.partials.held.get(byName['big.bin'].hash)
+  t.ok(part, 'what was read is held as a partial, to be served')
+  await new Promise((resolve) => setTimeout(resolve, 1500)) // time for a fetch that should not be happening
+  t.ok(part.dl.have * 16384 < 10_000_000, 'a few MiB of 40 (what was read and a little after it): ' + part.dl.have * 16384)
+  t.is(fs.readdirSync(out).length, 0, 'no file made')
+  t.is(await drive.stream(byName['big.bin'].id), null, 'the owner holds it: nothing to stream')
+})

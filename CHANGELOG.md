@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **`drive.stream(id)`:** a reader `{ size, read(offset, length, { signal }) }` of a file this device does not hold, for looking at it (a player): only the ranges read, and 2 MiB after them, are fetched, into a partial that is served to others and evicted by the seed like any other. No file is made and nothing else is downloaded. Null when the file is held or small enough to be in its record.
+
 - **`drive.replace(id, localPath, { base })`:** an entry takes the content of a local file, as an editor saving it does, with a check
   that nobody edited the entry since the version the editor started from (`CONFLICT`, nothing changed).
 - **`drive.add(path, { signal })`:** stops the hashing even in the middle of a big file (`CANCELLED`, looked at between batches of 64 MiB); nothing is
