@@ -1,4 +1,4 @@
-// A small site's first visit (HyperBrowser milestone 0, hypergraph's
+// A small site's first visit (Hyperscape milestone 0, hypergraph's
 // bench/site-storage/first-visit.mjs, its `space` variant): the owner adds a site folder to a
 // space and makes an open invite; a cold visitor, its engine open and online, joins and fetches.
 // Size = the site's pages (3-12 KB each); with style.css, app.js, site.json and one 100 KB image
@@ -89,7 +89,7 @@ for (const pages of sizes([20, 60])) {
   for (const k of ['joined', 'entry', 'all']) record('site.app.' + k, pages, 'ms', res[k])
 }
 
-// Spec 006: a visitor installs the site (HyperBrowser's "install"): site.keep(true) right after
+// Spec 006: a visitor installs the site (Hyperscape's "install"): site.keep(true) right after
 // the visit, every file kept whole; then the toolbar's figure.
 //   site.install.whole  visit to keep(true) resolved (every file not inline in kept/)
 //   site.install.held   one site.held()
@@ -122,7 +122,7 @@ for (const pages of sizes([20, 60])) {
   for (const k of ['whole', 'held']) record('site.install.' + k, pages, 'ms', res[k])
 }
 
-// A page of an installed site read with its publisher offline (HyperBrowser: 10-20 s each before
+// A page of an installed site read with its publisher offline (Hyperscape: 10-20 s each before
 // the fix, every read waiting for a list that never completes).
 //   site.offline.read  one site.read, median over every page (grows with a folder's size: a lookup lists
 //                      the folder, as before the fix; an index on name if it ever shows)
