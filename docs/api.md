@@ -26,11 +26,12 @@ const sfs = await SwarmFS.open(dir, {
   appStorageMax,   // bytes: the device's cap when none was set with seed.setCap (default 1 GiB)
   uploadLimit,     // bytes per second for serving, all peers together (wins over seed.setUploadLimit)
   partialMin,      // bytes: in mode 'rare' a file this big is held in part, its rarest groups (default 256 MB)
-  offline          // true: read the folder as it is: no rescan, no name published, never online
+  offline,         // true: read the folder as it is: no rescan, no name published, never online
+  waitOnline       // false: open returns while the swarm is still being joined (default true)
 })
 ```
 
-`open` rescans the disk once, then connects.
+`open` rescans the disk once, then connects (and waits for the swarm to be joined, unless `waitOnline` is false).
 
 **An anonymous identity** (`transport: 'i2p'`, see hypergraph's api.md): a photo (JPEG, PNG, WebP) added or
 uploaded loses its metadata (camera, time, GPS position) before it's hashed: SwarmFS serves a stripped copy kept
